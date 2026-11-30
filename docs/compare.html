@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compare CloudTracer Tools: CLI, Chrome Extension, Agent Skill, and Web</title>
+    <meta
+      name="description"
+      content="An honest comparison of CloudTracer's four surfaces: CLI, Chrome extension, agent skill, and live web scanner."
+    />
+    <link rel="canonical" href="https://cloudtracer.dev/compare.html" />
+    <link rel="alternate" type="text/markdown" href="/compare.md" />
+    <link rel="agent-skills" href="/.well-known/agent-skills/index.json" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="wordmark" aria-label="CloudTracer home">
+          <span class="wordmark-prompt">$</span>
+          <span class="wordmark-name">cloudtracer</span>
+        </a>
+        <nav>
+          <a href="/scan.html">Try Online</a>
+          <a href="/compare.html" aria-current="page">Compare</a>
+          <a
+            href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+            rel="noopener"
+            target="_blank"
+            >Chrome Extension</a
+          >
+          <a
+            href="https://github.com/timothyjordan/cloudtracer"
+            rel="noopener"
+            target="_blank"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="prose">
+      <div class="container">
+        <h1>Compare CloudTracer tools</h1>
+        <p class="lede">
+          All four CloudTracer surfaces share the same provider database and
+          matching engine. The differences come down to what a browser or edge
+          runtime can legally reach versus a local Node.js process.
+        </p>
+
+        <div class="options-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">CLI</th>
+                <th scope="col">Chrome Extension</th>
+                <th scope="col">Agent Skill</th>
+                <th scope="col">Web Scanner</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Install</strong></td>
+                <td><code>npx cloudtracer</code></td>
+                <td><a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome Web Store</a></td>
+                <td><code>npx skills add timothyjordan/cloudtracer</code></td>
+                <td>None (<a href="/scan.html">cloudtracer.dev/scan</a>)</td>
+              </tr>
+              <tr>
+                <td><strong>DNS, CDN, Hosting, Email, Third-party</strong></td>
+                <td>Full</td>
+                <td>Full (same logic)</td>
+                <td>Full (runs CLI)</td>
+                <td>Full (same logic)</td>
+              </tr>
+              <tr>
+                <td><strong>SSL / TLS</strong></td>
+                <td>Live TLS socket (exact cert + protocol)</td>
+                <td>Certificate Transparency (crt.sh; no protocol)</td>
+                <td>Live TLS socket (runs CLI)</td>
+                <td>Certificate Transparency (crt.sh)</td>
+              </tr>
+              <tr>
+                <td><strong>TLS handshake timing</strong></td>
+                <td>Real handshake latency</td>
+                <td>Not available (<code>n/a</code>)</td>
+                <td>Real handshake latency</td>
+                <td>Not available</td>
+              </tr>
+              <tr>
+                <td><strong>Registration</strong></td>
+                <td>RDAP + WHOIS fallback</td>
+                <td>RDAP only</td>
+                <td>RDAP + WHOIS fallback</td>
+                <td>RDAP only</td>
+              </tr>
+              <tr>
+                <td><strong>Runs locally</strong></td>
+                <td>Yes (your machine)</td>
+                <td>Yes (100% in browser)</td>
+                <td>Yes (agent shell)</td>
+                <td>Cloudflare Worker edge</td>
+              </tr>
+              <tr>
+                <td><strong>Output formats</strong></td>
+                <td>Tree, JSON, YAML, Markdown + Mermaid</td>
+                <td>Visual cards + Copy JSON</td>
+                <td>Structured JSON/Markdown for agents</td>
+                <td>Visual cards + Copy JSON</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Where the CLI (and Agent Skill) are genuinely better</h2>
+        <ul>
+          <li>
+            <strong>SSL / TLS:</strong> The CLI opens a real TLS socket
+            (<code>node:tls</code>) and reads the live certificate straight from
+            the server, including the negotiated TLS protocol version. Browsers
+            cannot open raw sockets, so the extension and web scanner reconstruct
+            certificate details from Certificate Transparency logs
+            (<code>crt.sh</code>): issuer and expiry dates are reliable, but the
+            TLS protocol version is omitted and lookups depend on
+            <code>crt.sh</code> availability.
+          </li>
+          <li>
+            <strong>Performance / TLS timing:</strong> The CLI measures the real
+            TLS handshake duration. The browser extension omits it cleanly
+            (<code>n/a</code>) rather than guessing.
+          </li>
+          <li>
+            <strong>Registration:</strong> Every surface queries RDAP first,
+            but only the CLI falls back to WHOIS when a registry lacks RDAP
+            coverage.
+          </li>
+        </ul>
+
+        <h2>Where they are effectively equal</h2>
+        <p>
+          DNS (Cloudflare DNS-over-HTTPS in the browser versus the system
+          resolver in Node), Hosting and ASN lookups, CDN/WAF header and CNAME
+          detection, Email (MX, SPF, DMARC), and Third-Party script/framework
+          detection all run the exact same matching code and compiled provider
+          definitions.
+        </p>
+
+        <h2>Where the Chrome extension wins</h2>
+        <p>
+          One click on whatever tab you are already viewing, a visual dashboard
+          that fills in progressively as each scanner finishes, and 100%
+          client-side execution with no CloudTracer server in the scan path.
+        </p>
+
+        <h2>Where the Agent Skill wins</h2>
+        <p>
+          Install once with
+          <code>npx skills add timothyjordan/cloudtracer</code> so coding agents
+          (Claude Code, Cursor, Codex, and other agentskills.io clients) know
+          when and how to run CloudTracer during vendor evaluations, migration
+          planning, and security audits.
+        </p>
+
+        <h2>Where the Web Scanner wins</h2>
+        <p>
+          Nothing to install on any desktop or mobile browser. Open
+          <a href="/scan.html">cloudtracer.dev/scan</a>, paste a domain, and
+          share a deep link with <code>?domain=example.com</code>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p class="footer-links">
+          <a href="/">Home</a>
+          ·
+          <a href="/scan.html">Try Online</a>
+          ·
+          <a href="/AGENTS.md">Agent guide</a>
+          ·
+          <a href="/compare.md">Markdown</a>
+          ·
+          <a href="/privacy.html">Privacy</a>
+        </p>
+        <p class="muted">
+          Apache 2.0 · © <span id="year"></span> Timothy Jordan
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const y = document.getElementById("year");
+      if (y) y.textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>
