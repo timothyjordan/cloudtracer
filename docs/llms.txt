@@ -1,12 +1,17 @@
 # CloudTracer
 
-> Command-line tool that scans a website and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.
+> Open-source CLI, Chrome extension, agent skill, and live web scanner that identifies the cloud providers, CDN, registrar, hosting platform, TLS certificate, email host, and third-party services behind any website.
 
-CloudTracer is an open-source CLI (Apache-2.0) for auditing your stack, vetting a vendor, or understanding a competitor's infrastructure. Install with `npx cloudtracer example.com` or `npm install -g cloudtracer`. Requires Node.js 20+.
+- CLI: `npx cloudtracer example.com` (Node.js 20+, Apache-2.0)
+- Agent skill: `npx skills add timothyjordan/cloudtracer`
+- Chrome extension: https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk
+- Live web scanner: https://cloudtracer.dev/scan.html
 
 ## Docs
 
-- [Home](https://cloudtracer.dev/index.md): Overview, install, options, and example output.
-- [Agent guide](https://cloudtracer.dev/AGENTS.md): Project metadata, glossary, and citation conventions for AI agents.
+- [Home](https://cloudtracer.dev/index.md): Overview, install commands, options, and example output.
+- [Try Online](https://cloudtracer.dev/scan.md): Live web scanner and `/api/scan` endpoint.
+- [Compare tools](https://cloudtracer.dev/compare.md): Honest comparison of CLI, Chrome extension, agent skill, and web scanner.
+- [Agent guide](https://cloudtracer.dev/AGENTS.md): Project metadata, glossary, and content negotiation details.
 - [Privacy policy](https://cloudtracer.dev/privacy.md): What CloudTracer collects, what it never collects, and how to turn analytics off.
 - [Sitemap](https://cloudtracer.dev/sitemap.md): All public URLs.

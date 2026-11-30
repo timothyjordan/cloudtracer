@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CloudTracer — Know where any website really lives</title>
+    <title>CloudTracer: Know where any website really lives</title>
     <meta
       name="description"
       content="Audit your stack, vet a vendor, or understand a competitor's infrastructure. CloudTracer prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree."
@@ -26,11 +26,11 @@
         "@graph": [
           {
             "@type": "WebPage",
-            "name": "CloudTracer — Know where any website really lives",
+            "name": "CloudTracer: Know where any website really lives",
             "description": "CloudTracer scans a domain and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.",
             "url": "https://cloudtracer.dev/",
             "inLanguage": "en",
-            "dateModified": "2026-05-05"
+            "dateModified": "2026-11-30"
           },
           {
             "@type": "BreadcrumbList",
@@ -120,6 +120,8 @@
           <span class="wordmark-name">cloudtracer</span>
         </a>
         <nav>
+          <a href="/scan.html">Try Online</a>
+          <a href="/compare.html">Compare</a>
           <a href="#features">Features</a>
           <a href="#usage">Usage</a>
           <a
@@ -143,31 +145,79 @@
           CDN, hosting, SSL, email, and third-party services as a single tree.
         </p>
 
-        <div
-          class="install"
-          role="group"
-          aria-label="Install command"
-          data-copy="npx cloudtracer example.com"
-          data-command="npx-scan"
-        >
-          <span class="install-prompt" aria-hidden="true">$</span>
-          <code class="install-cmd">npx cloudtracer example.com</code>
-          <button
-            type="button"
-            class="install-copy"
-            aria-label="Copy install command"
-          >
-            Copy
-          </button>
+        <div class="surfaces" aria-label="Ways to use CloudTracer">
+          <div class="surface-card">
+            <h2 class="surface-card-title">Chrome Extension</h2>
+            <p class="surface-card-desc">
+              One-click stack breakdown for your active tab. Runs 100% locally in your browser.
+            </p>
+            <a
+              class="btn btn-primary"
+              href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+              rel="noopener"
+              target="_blank"
+              >Add to Chrome →</a
+            >
+          </div>
+
+          <div class="surface-card">
+            <h2 class="surface-card-title">Agent Skill</h2>
+            <p class="surface-card-desc">
+              Let Claude Code, Cursor, Codex, and other coding agents inspect stacks directly.
+            </p>
+            <div
+              class="install"
+              role="group"
+              aria-label="Install agent skill command"
+              data-copy="npx skills add timothyjordan/cloudtracer"
+              data-command="npx-skills-add"
+            >
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code class="install-cmd">npx skills add timothyjordan/cloudtracer</code>
+              <button
+                type="button"
+                class="install-copy"
+                aria-label="Copy agent skill command"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-card">
+            <h2 class="surface-card-title">CLI</h2>
+            <p class="surface-card-desc">
+              Live TLS socket, WHOIS fallback, and JSON, YAML, or Markdown piping.
+            </p>
+            <div
+              class="install"
+              role="group"
+              aria-label="Install CLI command"
+              data-copy="npx cloudtracer example.com"
+              data-command="npx-scan"
+            >
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code class="install-cmd">npx cloudtracer example.com</code>
+              <button
+                type="button"
+                class="install-copy"
+                aria-label="Copy CLI command"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="hero-ctas">
+          <a class="btn btn-primary" href="/scan.html">Try Online →</a>
+          <a class="btn btn-ghost" href="/compare.html">Compare tools</a>
           <a
-            class="btn btn-primary"
+            class="btn btn-ghost"
             href="https://github.com/timothyjordan/cloudtracer"
             rel="noopener"
             target="_blank"
-            >View on GitHub →</a
+            >View on GitHub</a
           >
           <a
             class="btn btn-ghost"
@@ -186,7 +236,7 @@
             <span class="dot dot-red"></span>
             <span class="dot dot-yellow"></span>
             <span class="dot dot-green"></span>
-            <span class="terminal-title">cloudtracer — cloudtracer.dev</span>
+            <span class="terminal-title">cloudtracer: cloudtracer.dev</span>
           </div>
           <pre class="terminal-body"><span class="t-dim">$</span> <span class="t-fg">cloudtracer cloudtracer.dev</span>
 
@@ -197,27 +247,28 @@
   │   Registered : Apr 20, 2026
   │   Expires    : Apr 20, 2027
   ├── <span class="t-yellow t-bold">DNS</span>
-  │   Nameservers  : maceio.ns.porkbun.com, curitiba.ns.porkbun.com, fortaleza.ns.porkbun.com, salvador.ns.porkbun.com
+  │   Provider     : Cloudflare
+  │   Nameservers  : wally.ns.cloudflare.com, wilson.ns.cloudflare.com
   ├── <span class="t-yellow t-bold">CDN</span>
-  │   Fastly (Header: x-served-by: cache-sjc1000095-SJC; Header: x-fastly-request-id: 1f2c10441eb35c0440b9b87e9326d584ac80a36f)
+  │   Cloudflare (Header: cf-ray: a5d98c92dd5633fc-SJC; Header: server: cloudflare; Header: cf-cache-status: DYNAMIC)
   ├── <span class="t-yellow t-bold">Hosting</span>
-  │   Provider : Fastly
-  │   ASN      : 54113 (FASTLY - Fastly, Inc., US)
-  │   IPv4     : 185.199.110.153, 185.199.111.153, 185.199.108.153, 185.199.109.153
-  │   IPv6     : 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8003::153, 2606:50c0:8002::153
+  │   Origin   : unknown (behind Cloudflare)
+  │   ASN      : 13335 (CLOUDFLARENET - Cloudflare, Inc., US)
+  │   IPv4     : 104.21.54.121, 172.67.138.133
+  │   IPv6     : 2606:4700:3037::6815:3679, 2606:4700:3033::ac43:8a85
   ├── <span class="t-yellow t-bold">SSL/TLS</span>
   │   Issuer   : Let's Encrypt
   │   Protocol : TLSv1.3
-  │   Expires  : Jul 19, 2026 <span class="t-yellow">(89 days remaining)</span>
-  │   SANs     : cloudtracer.dev, www.cloudtracer.dev
+  │   Expires  : Feb 17, 2027 <span class="t-yellow">(89 days remaining)</span>
+  │   SANs     : *.cloudtracer.dev, cloudtracer.dev
   ├── <span class="t-yellow t-bold">Performance</span>
-  │   DNS      : <span class="t-green">14ms</span>
-  │   TLS      : <span class="t-green">41ms</span>
+  │   DNS      : <span class="t-green">18ms</span>
+  │   TLS      : <span class="t-green">57ms</span>
   │   TTFB     : <span class="t-green">64ms</span>
-  │   Response : <span class="t-green">68ms</span>
-  │   Size     : 3.2 KB
+  │   Response : <span class="t-green">72ms</span>
+  │   Size     : 16.1 KB
   └── <span class="t-yellow t-bold">Third-Party Services</span>
-      Fonts : Google Fonts
+      Analytics : PostHog
 </pre>
         </div>
       </section>
@@ -225,8 +276,7 @@
       <section class="features container" id="features" aria-labelledby="features-title">
         <h2 id="features-title">Eight scanners, one tree</h2>
         <p class="section-lede">
-          Each scan runs every layer in parallel. The tree above is what comes
-          back — here's what each row tells you.
+          Each scan runs every layer in parallel. Here is what each row tells you.
         </p>
 
         <div class="feature-groups">
@@ -240,8 +290,8 @@
               </dd>
               <dt>DNS</dt>
               <dd>
-                Authoritative nameservers and the provider behind them —
-                Cloudflare, Route 53, NS1, and others.
+                Authoritative nameservers and the provider behind them
+                (Cloudflare, Route 53, NS1, and others).
               </dd>
             </dl>
           </section>
@@ -251,13 +301,14 @@
             <dl class="scanner-list">
               <dt>CDN</dt>
               <dd>
-                CDN and WAF detection from response headers — Cloudflare,
-                Fastly, CloudFront, Akamai, and more.
+                CDN and WAF detection from response headers (Cloudflare,
+                Fastly, CloudFront, Akamai, and more).
               </dd>
               <dt>Hosting</dt>
               <dd>
-                IPv4/IPv6, ASN, and the hosting platform — including Vercel,
-                Netlify, Fly.io, and GitHub Pages.
+                IPv4/IPv6, ASN, and the hosting platform (including Vercel,
+                Netlify, Fly.io, and GitHub Pages), distinguishing CDN edges
+                from origin hosts.
               </dd>
               <dt>SSL / TLS</dt>
               <dd>
@@ -277,13 +328,13 @@
             <dl class="scanner-list">
               <dt>Email</dt>
               <dd>
-                MX provider, SPF and DMARC presence — a quick read on
+                MX provider, SPF, and DMARC presence for a quick read on
                 deliverability posture.
               </dd>
               <dt>Third-Party Services</dt>
               <dd>
                 Analytics, marketing, and monitoring tools embedded in the
-                page, scraped from the rendered HTML.
+                page, detected from the rendered HTML.
               </dd>
             </dl>
           </section>
@@ -295,6 +346,9 @@
 
         <h3>Quick start</h3>
         <pre class="code-block"><span class="t-dim">$</span> npx cloudtracer example.com</pre>
+
+        <h3>Install the agent skill</h3>
+        <pre class="code-block"><span class="t-dim">$</span> npx skills add timothyjordan/cloudtracer</pre>
 
         <h3>Install globally</h3>
         <pre class="code-block"><span class="t-dim">$</span> npm install -g cloudtracer
@@ -351,6 +405,10 @@
           >
         </p>
         <p class="footer-links">
+          <a href="/scan.html">Try Online</a>
+          ·
+          <a href="/compare.html">Compare</a>
+          ·
           <a href="/AGENTS.md">Agent guide &amp; glossary</a>
           ·
           <a href="/index.md">Markdown</a>

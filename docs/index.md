@@ -1,9 +1,9 @@
 ---
-title: CloudTracer — Know where any website really lives
+title: CloudTracer: Know where any website really lives
 description: CloudTracer scans a domain and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.
 canonical: https://cloudtracer.dev/
-doc_version: 0.1.0
-last_updated: 2026-05-05
+doc_version: 0.2.0
+last_updated: 2026-11-30
 ---
 
 # CloudTracer
@@ -12,20 +12,19 @@ last_updated: 2026-05-05
 
 Audit your own stack, vet a vendor, or understand a competitor's infrastructure. CloudTracer scans a domain and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.
 
-## Install
+## Ways to use CloudTracer
 
-```sh
-npx cloudtracer example.com
-```
-
-Or globally:
-
-```sh
-npm install -g cloudtracer
-cloudtracer example.com
-```
-
-Requires Node.js 20 or newer.
+- **Chrome Extension:** [Add to Chrome](https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk) for one-click scans that run 100% locally in your browser.
+- **Agent Skill:** Install for Claude Code, Cursor, Codex, and other coding agents:
+  ```sh
+  npx skills add timothyjordan/cloudtracer
+  ```
+- **CLI (Node.js 20+):**
+  ```sh
+  npx cloudtracer example.com
+  ```
+- **Web Scanner:** Try it live without installing at [cloudtracer.dev/scan](https://cloudtracer.dev/scan.html).
+- **Compare tools:** See [Compare CloudTracer tools](https://cloudtracer.dev/compare.html).
 
 ## Example output
 
@@ -39,27 +38,28 @@ $ cloudtracer cloudtracer.dev
   │   Registered : Apr 20, 2026
   │   Expires    : Apr 20, 2027
   ├── DNS
-  │   Nameservers  : maceio.ns.porkbun.com, curitiba.ns.porkbun.com, fortaleza.ns.porkbun.com, salvador.ns.porkbun.com
+  │   Provider     : Cloudflare
+  │   Nameservers  : wally.ns.cloudflare.com, wilson.ns.cloudflare.com
   ├── CDN
-  │   Fastly (Header: x-served-by: cache-sjc1000095-SJC; Header: x-fastly-request-id: 1f2c10441eb35c0440b9b87e9326d584ac80a36f)
+  │   Cloudflare (Header: cf-ray: a5d98c92dd5633fc-SJC; Header: server: cloudflare; Header: cf-cache-status: DYNAMIC)
   ├── Hosting
-  │   Provider : Fastly
-  │   ASN      : 54113 (FASTLY - Fastly, Inc., US)
-  │   IPv4     : 185.199.110.153, 185.199.111.153, 185.199.108.153, 185.199.109.153
-  │   IPv6     : 2606:50c0:8000::153, 2606:50c0:8001::153, 2606:50c0:8003::153, 2606:50c0:8002::153
+  │   Origin   : unknown (behind Cloudflare)
+  │   ASN      : 13335 (CLOUDFLARENET - Cloudflare, Inc., US)
+  │   IPv4     : 104.21.54.121, 172.67.138.133
+  │   IPv6     : 2606:4700:3037::6815:3679, 2606:4700:3033::ac43:8a85
   ├── SSL/TLS
   │   Issuer   : Let's Encrypt
   │   Protocol : TLSv1.3
-  │   Expires  : Jul 19, 2026 (89 days remaining)
-  │   SANs     : cloudtracer.dev, www.cloudtracer.dev
+  │   Expires  : Feb 17, 2027 (89 days remaining)
+  │   SANs     : *.cloudtracer.dev, cloudtracer.dev
   ├── Performance
-  │   DNS      : 14ms
-  │   TLS      : 41ms
+  │   DNS      : 18ms
+  │   TLS      : 57ms
   │   TTFB     : 64ms
-  │   Response : 68ms
-  │   Size     : 3.2 KB
+  │   Response : 72ms
+  │   Size     : 16.1 KB
   └── Third-Party Services
-      Fonts : Google Fonts
+      Analytics : PostHog
 ```
 
 ## Eight scanners, one tree
@@ -68,20 +68,20 @@ Each scan runs every layer in parallel. Here is what each row tells you.
 
 ### Who runs the domain
 
-- **Registration** — registrar, registration date, and expiration via RDAP with a WHOIS fallback.
-- **DNS** — authoritative nameservers and the provider behind them (Cloudflare, Route 53, NS1, and others).
+- **Registration:** registrar, registration date, and expiration via RDAP with a WHOIS fallback.
+- **DNS:** authoritative nameservers and the provider behind them (Cloudflare, Route 53, NS1, and others).
 
 ### How it's served
 
-- **CDN** — CDN and WAF detection from response headers (Cloudflare, Fastly, CloudFront, Akamai, and more).
-- **Hosting** — IPv4/IPv6, ASN, and the hosting platform (including Vercel, Netlify, Fly.io, and GitHub Pages).
-- **SSL / TLS** — issuer, protocol version, SANs, and days-until-expiry with traffic-light coloring.
-- **Performance** — DNS resolution, TLS handshake, TTFB, total response time, and content size.
+- **CDN:** CDN and WAF detection from response headers (Cloudflare, Fastly, CloudFront, Akamai, and more).
+- **Hosting:** IPv4/IPv6, ASN, and the hosting platform (including Vercel, Netlify, Fly.io, and GitHub Pages), distinguishing CDN edges from origin hosts.
+- **SSL / TLS:** issuer, protocol version, SANs, and days-until-expiry with traffic-light coloring.
+- **Performance:** DNS resolution, TLS handshake, TTFB, total response time, and content size.
 
 ### What's bolted on
 
-- **Email** — MX provider, SPF and DMARC presence — a quick read on deliverability posture.
-- **Third-Party Services** — analytics, marketing, and monitoring tools embedded in the page, scraped from the rendered HTML.
+- **Email:** MX provider, SPF, and DMARC presence for a quick read on deliverability posture.
+- **Third-Party Services:** analytics, marketing, and monitoring tools embedded in the page, detected from the rendered HTML.
 
 ## Options
 
@@ -100,18 +100,13 @@ cloudtracer example.com --json | jq '.hosting'
 cloudtracer example.com --markdown > report.md
 ```
 
-## Sitemap
-
-- [Home](https://cloudtracer.dev/)
-- [Markdown mirror](https://cloudtracer.dev/index.md)
-- [Agent guide & glossary](https://cloudtracer.dev/AGENTS.md)
-- [llms.txt](https://cloudtracer.dev/llms.txt)
-- [sitemap.xml](https://cloudtracer.dev/sitemap.xml)
-- [sitemap.md](https://cloudtracer.dev/sitemap.md)
-
 ## Links
 
+- Chrome Web Store: <https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk>
+- Try Online: <https://cloudtracer.dev/scan.html>
+- Compare tools: <https://cloudtracer.dev/compare.html>
 - Source: <https://github.com/timothyjordan/cloudtracer>
 - npm: <https://www.npmjs.com/package/cloudtracer>
 - Agent guide: [AGENTS.md](AGENTS.md)
+- Privacy: [privacy.md](privacy.md)
 - License: Apache-2.0

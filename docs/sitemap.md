@@ -1,16 +1,9 @@
----
-title: Sitemap
-description: All public URLs on cloudtracer.dev.
-canonical: https://cloudtracer.dev/sitemap.md
----
+# Sitemap: cloudtracer.dev
 
-# Sitemap
-
-- [Home](https://cloudtracer.dev/) — Marketing/landing page
-- [Home (markdown mirror)](https://cloudtracer.dev/index.md) — Plain-markdown twin of the home page
-- [Agent guide](https://cloudtracer.dev/AGENTS.md) — Project metadata and glossary for AI agents
-- [Privacy policy](https://cloudtracer.dev/privacy.html): What is collected, what never is, and how to turn analytics off
-- [Privacy policy (markdown mirror)](https://cloudtracer.dev/privacy.md): Plain-markdown twin of the privacy policy
-- [llms.txt](https://cloudtracer.dev/llms.txt) — LLM-friendly index
-- [robots.txt](https://cloudtracer.dev/robots.txt) — Crawler policy
-- [sitemap.xml](https://cloudtracer.dev/sitemap.xml) — XML sitemap
+- [Home](https://cloudtracer.dev/) ([Markdown](https://cloudtracer.dev/index.md))
+- [Try Online (Live Scanner)](https://cloudtracer.dev/scan.html) ([Markdown](https://cloudtracer.dev/scan.md))
+- [Compare Tools](https://cloudtracer.dev/compare.html) ([Markdown](https://cloudtracer.dev/compare.md))
+- [Privacy Policy](https://cloudtracer.dev/privacy.html) ([Markdown](https://cloudtracer.dev/privacy.md))
+- [Agent Guide](https://cloudtracer.dev/AGENTS.md)
+- [llms.txt](https://cloudtracer.dev/llms.txt)
+- [XML Sitemap](https://cloudtracer.dev/sitemap.xml)
