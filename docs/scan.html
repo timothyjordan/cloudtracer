@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Try CloudTracer Online: Live Website Infrastructure Scanner</title>
+    <meta
+      name="description"
+      content="Run a live CloudTracer scan in your browser to inspect any website's registrar, DNS, CDN, hosting platform, TLS certificate, email, and third-party services."
+    />
+    <link rel="canonical" href="https://cloudtracer.dev/scan.html" />
+    <link rel="alternate" type="text/markdown" href="/scan.md" />
+    <link rel="agent-skills" href="/.well-known/agent-skills/index.json" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container">
+        <a href="/" class="wordmark" aria-label="CloudTracer home">
+          <span class="wordmark-prompt">$</span>
+          <span class="wordmark-name">cloudtracer</span>
+        </a>
+        <nav>
+          <a href="/scan.html" aria-current="page">Try Online</a>
+          <a href="/compare.html">Compare</a>
+          <a
+            href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+            rel="noopener"
+            target="_blank"
+            >Chrome Extension</a
+          >
+          <a
+            href="https://github.com/timothyjordan/cloudtracer"
+            rel="noopener"
+            target="_blank"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="scan-shell">
+      <div class="container">
+        <h1>Run a live scan</h1>
+        <p class="lede">
+          Enter any public domain to inspect its registrar, DNS, CDN, hosting
+          platform, TLS certificate, email, and third-party services.
+        </p>
+
+        <form id="scan-form" class="scan-form">
+          <label class="visually-hidden" for="domain-input">Domain name</label>
+          <input
+            id="domain-input"
+            class="scan-input"
+            name="domain"
+            type="text"
+            inputmode="url"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="example.com"
+            required
+          />
+          <button id="scan-submit" class="btn btn-primary" type="submit">
+            Trace domain
+          </button>
+        </form>
+
+        <div class="scan-chips" aria-label="Example domains">
+          <span>Examples:</span>
+          <button type="button" class="scan-chip" data-domain="cloudtracer.dev">cloudtracer.dev</button>
+          <button type="button" class="scan-chip" data-domain="stripe.com">stripe.com</button>
+          <button type="button" class="scan-chip" data-domain="vercel.com">vercel.com</button>
+        </div>
+
+        <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+
+        <div id="scan-actions" class="scan-actions" hidden>
+          <strong id="scan-heading"></strong>
+          <button id="copy-json" class="btn btn-ghost" type="button">Copy JSON</button>
+        </div>
+
+        <div id="scan-results" class="scan-grid" hidden></div>
+
+        <p class="muted" style="margin-top: 28px; font-size: 0.875rem;">
+          Need live TLS socket inspection, WHOIS fallback, or scriptable output?
+          Run <code>npx cloudtracer example.com</code> locally, or install the
+          <a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome extension</a>
+          for 100% local scans inside your browser.
+          <a href="/compare.html">Compare all four tools</a>.
+        </p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p class="footer-links">
+          <a href="/">Home</a>
+          ·
+          <a href="/compare.html">Compare</a>
+          ·
+          <a href="/AGENTS.md">Agent guide</a>
+          ·
+          <a href="/scan.md">Markdown</a>
+          ·
+          <a href="/privacy.html">Privacy</a>
+        </p>
+        <p class="muted">
+          Apache 2.0 · © <span id="year"></span> Timothy Jordan
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const form = document.getElementById("scan-form");
+      const input = document.getElementById("domain-input");
+      const submitBtn = document.getElementById("scan-submit");
+      const statusEl = document.getElementById("scan-status");
+      const actionsEl = document.getElementById("scan-actions");
+      const headingEl = document.getElementById("scan-heading");
+      const copyBtn = document.getElementById("copy-json");
+      const resultsEl = document.getElementById("scan-results");
+      let latestResult = null;
+
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function card(title, primaryText, rows, muted = false) {
+        const section = el("section", "scan-card");
+        section.appendChild(el("h2", "", title));
+        section.appendChild(el("p", muted ? "scan-primary is-muted" : "scan-primary", primaryText));
+        for (const line of rows) {
+          if (line) section.appendChild(el("p", "scan-kv", line));
+        }
+        return section;
+      }
+
+      function renderResult(r) {
+        const frag = document.createDocumentFragment();
+
+        if (r.registration) {
+          frag.appendChild(
+            card("Registration", r.registration.registrar, [
+              r.registration.registeredDate ? "Registered: " + r.registration.registeredDate.slice(0, 10) : "",
+              r.registration.expirationDate ? "Expires: " + r.registration.expirationDate.slice(0, 10) : "",
+              "Source: " + r.registration.source.toUpperCase(),
+            ]),
+          );
+        } else {
+          frag.appendChild(card("Registration", "Not found", [], true));
+        }
+
+        if (r.dns) {
+          frag.appendChild(
+            card(
+              "DNS",
+              r.dns.provider ? r.dns.provider.name : "Unknown provider",
+              r.dns.nameservers.length ? ["NS: " + r.dns.nameservers.slice(0, 4).join(", ")] : [],
+              !r.dns.provider,
+            ),
+          );
+        }
+
+        if (r.cdn && r.cdn.providers.length) {
+          frag.appendChild(
+            card(
+              "CDN / WAF",
+              r.cdn.providers.map((p) => p.provider.name).join(", "),
+              r.cdn.providers.flatMap((p) => p.evidence).slice(0, 3),
+            ),
+          );
+        } else {
+          frag.appendChild(card("CDN / WAF", "None detected", [], true));
+        }
+
+        if (r.hosting) {
+          const h = r.hosting;
+          let title = h.provider ? h.provider.name : "Unknown provider";
+          let muted = !h.provider;
+          const rows = [];
+          if (h.platform && h.behindCdn) {
+            title = h.platform.name + " (behind " + h.behindCdn + ")";
+            muted = false;
+          } else if (h.platform && h.provider && h.platform.name !== h.provider.name) {
+            title = h.platform.name + " (on " + h.provider.name + ")";
+            muted = false;
+          } else if (h.platform) {
+            title = h.platform.name;
+            muted = false;
+          } else if (h.behindCdn) {
+            title = "Origin: unknown (behind " + h.behindCdn + ")";
+            muted = true;
+          }
+          if (h.asn) rows.push("ASN: " + h.asn.number + " (" + h.asn.name + ")");
+          const ips = [...h.ipAddresses.v4, ...h.ipAddresses.v6].slice(0, 4);
+          if (ips.length) rows.push("IP: " + ips.join(", "));
+          frag.appendChild(card("Hosting", title, rows, muted));
+        }
+
+        if (r.ssl) {
+          frag.appendChild(
+            card("SSL / TLS", r.ssl.issuer, [
+              "Expires: " + r.ssl.validTo.slice(0, 10) + " (" + r.ssl.daysUntilExpiry + "d)",
+              r.ssl.san.length ? "SANs: " + r.ssl.san.length : "",
+            ]),
+          );
+        } else {
+          frag.appendChild(card("SSL / TLS", "Unavailable (CT logs)", [], true));
+        }
+
+        if (r.email) {
+          const auth = [];
+          if (r.email.spf) auth.push("SPF");
+          if (r.email.dmarc) auth.push("DMARC");
+          frag.appendChild(
+            card(
+              "Email",
+              r.email.provider ? r.email.provider.name : r.email.mxRecords.length ? "Custom" : "No mail",
+              [
+                r.email.mxRecords.length ? "MX: " + r.email.mxRecords.slice(0, 2).map((m) => m.exchange).join(", ") : "",
+                auth.length ? "Auth: " + auth.join(", ") : "",
+              ],
+              !r.email.provider,
+            ),
+          );
+        }
+
+        if (r.thirdPartyServices && r.thirdPartyServices.length) {
+          frag.appendChild(
+            card(
+              "Third-Party Services",
+              r.thirdPartyServices.length + " detected",
+              [r.thirdPartyServices.map((s) => s.name).join(", ")],
+            ),
+          );
+        } else {
+          frag.appendChild(card("Third-Party Services", "None detected", [], true));
+        }
+
+        if (r.performance) {
+          frag.appendChild(
+            card("Performance", r.performance.totalResponseMs >= 0 ? r.performance.totalResponseMs + "ms total" : "Measured", [
+              r.performance.dnsResolutionMs >= 0 ? "DNS: " + r.performance.dnsResolutionMs + "ms" : "",
+              r.performance.ttfbMs >= 0 ? "TTFB: " + r.performance.ttfbMs + "ms" : "",
+            ]),
+          );
+        }
+
+        resultsEl.replaceChildren(frag);
+        resultsEl.hidden = false;
+        headingEl.textContent = r.domain;
+        actionsEl.hidden = false;
+      }
+
+      async function runDomainScan(raw) {
+        const domain = raw.trim();
+        if (!domain) return;
+        input.value = domain;
+        submitBtn.disabled = true;
+        statusEl.classList.remove("is-error");
+        statusEl.textContent = "Scanning " + domain + "...";
+        resultsEl.hidden = true;
+        actionsEl.hidden = true;
+
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set("domain", domain);
+        window.history.replaceState({}, "", nextUrl.toString());
+
+        try {
+          const res = await fetch("/api/scan?domain=" + encodeURIComponent(domain));
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || "Scan failed");
+          }
+          latestResult = data;
+          statusEl.textContent = "Completed scan for " + data.domain + ".";
+          renderResult(data);
+        } catch (err) {
+          statusEl.classList.add("is-error");
+          statusEl.textContent = err instanceof Error ? err.message : "Scan failed.";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        void runDomainScan(input.value);
+      });
+
+      document.querySelectorAll(".scan-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const d = chip.getAttribute("data-domain");
+          if (d) void runDomainScan(d);
+        });
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!latestResult) return;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(latestResult, null, 2));
+          copyBtn.textContent = "Copied";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy JSON";
+          }, 1400);
+        } catch {
+          copyBtn.textContent = "Copy failed";
+        }
+      });
+
+      const initial = new URLSearchParams(window.location.search).get("domain");
+      if (initial) void runDomainScan(initial);
+
+      const y = document.getElementById("year");
+      if (y) y.textContent = String(new Date().getFullYear());
+    </script>
+  </body>
+</html>
