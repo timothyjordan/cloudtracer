@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudtracer-site",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    {
+      "pattern": "cloudtracer.dev",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.cloudtracer.dev",
+      "custom_domain": true
+    }
+  ]
+}

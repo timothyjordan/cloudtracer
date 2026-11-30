@@ -26,8 +26,8 @@
     "build:ext": "npm run providers:build && tsc --noEmit -p extension/tsconfig.json && node extension/build.mjs",
     "package:ext": "node scripts/package-extension.mjs --rebuild",
     "dev:ext": "node extension/build.mjs --watch",
-    "lint": "eslint src/ extension/src/",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/ extension/src/ worker/",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json",
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "prepublishOnly": "npm run build"
