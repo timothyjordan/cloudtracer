@@ -1,13 +1,20 @@
-import { describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   handleRequest,
   hasNonPublicIp,
   normalizePublicHostname,
   prefersMarkdown,
+  resetRateLimitStore,
+  type CacheLike,
   type WorkerEnv,
 } from "../../worker/index.js";
 
-function createMockEnv(files: Record<string, { body: string; contentType: string }>): WorkerEnv {
+function createMockEnv(
+  files: Record<string, { body: string; contentType: string }>,
+  extra?: Partial<WorkerEnv>,
+): WorkerEnv {
   return {
     ASSETS: {
       async fetch(input: RequestInfo | URL): Promise<Response> {
@@ -20,6 +27,22 @@ function createMockEnv(files: Record<string, { body: string; contentType: string
         });
       },
     },
+    ...extra,
+  };
+}
+
+function createMemoryCache(): CacheLike {
+  const store = new Map<string, Response>();
+  return {
+    async match(request: RequestInfo | URL): Promise<Response | undefined> {
+      const key = typeof request === "string" ? request : request instanceof URL ? request.toString() : request.url;
+      const hit = store.get(key);
+      return hit ? hit.clone() : undefined;
+    },
+    async put(request: RequestInfo | URL, response: Response): Promise<void> {
+      const key = typeof request === "string" ? request : request instanceof URL ? request.toString() : request.url;
+      store.set(key, response.clone());
+    },
   };
 }
 
@@ -30,6 +53,16 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     "/compare.html": { body: "<html>compare</html>", contentType: "text/html; charset=utf-8" },
     "/compare.md": { body: "# Compare", contentType: "text/plain" },
     "/fonts/inter.woff2": { body: "font", contentType: "font/woff2" },
+  });
+
+  beforeEach(() => {
+    resetRateLimitStore();
+  });
+
+  it("disables Wrangler html_handling redirects so canonical .html routes never loop", () => {
+    const raw = readFileSync(resolve(process.cwd(), "wrangler.jsonc"), "utf8");
+    const config = JSON.parse(raw) as { assets?: { html_handling?: string } };
+    expect(config.assets?.html_handling).toBe("none");
   });
 
   it("serves HTML by default with Link, Vary, and security headers", async () => {
@@ -90,7 +123,7 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     expect(normalizePublicHostname("printer.local")).toBeNull();
   });
 
-  it("handles /api/scan with SSRF guards and returns JSON ScanResult", async () => {
+  it("handles /api/scan with pre-scan and post-scan SSRF guards and caches successful results", async () => {
     const badMethod = await handleRequest(
       new Request("https://cloudtracer.dev/api/scan?domain=example.com", { method: "POST" }),
       env,
@@ -103,6 +136,22 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     );
     expect(badDomain.status).toBe(400);
 
+    // Pre-scan DNS check rejects private targets before runScan is called.
+    const skippedScanFn = vi.fn();
+    const preBlocked = await handleRequest(
+      new Request("https://cloudtracer.dev/api/scan?domain=127.0.0.1.nip.io"),
+      env,
+      {
+        resolveIpsFn: vi.fn().mockResolvedValue(["127.0.0.1"]),
+        scanFn: skippedScanFn,
+      },
+    );
+    expect(preBlocked.status).toBe(400);
+    expect(skippedScanFn).not.toHaveBeenCalled();
+
+    // Successful scan is cached for 300s and subsequent requests reuse the cache.
+    const cache = createMemoryCache();
+    const resolveIpsFn = vi.fn().mockResolvedValue(["93.184.216.34"]);
     const scanFn = vi.fn().mockResolvedValue({
       domain: "example.com",
       scannedAt: "2026-11-30T00:00:00Z",
@@ -111,12 +160,21 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     const okRes = await handleRequest(
       new Request("https://cloudtracer.dev/api/scan?domain=example.com"),
       env,
-      { scanFn },
+      { resolveIpsFn, scanFn, cache },
     );
     expect(okRes.status).toBe(200);
-    expect(okRes.headers.get("Cache-Control")).toBe("no-store");
+    expect(okRes.headers.get("Cache-Control")).toBe("public, max-age=300");
     expect(await okRes.json()).toMatchObject({ domain: "example.com" });
 
+    const cachedRes = await handleRequest(
+      new Request("https://cloudtracer.dev/api/scan?domain=EXAMPLE.COM"),
+      env,
+      { resolveIpsFn, scanFn, cache },
+    );
+    expect(cachedRes.status).toBe(200);
+    expect(scanFn).toHaveBeenCalledTimes(1);
+
+    // Post-scan backstop still rejects private IPs if returned after scan.
     const privateScanFn = vi.fn().mockResolvedValue({
       domain: "rebind.example",
       scannedAt: "2026-11-30T00:00:00Z",
@@ -125,10 +183,62 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     const blockedRes = await handleRequest(
       new Request("https://cloudtracer.dev/api/scan?domain=rebind.example"),
       env,
-      { scanFn: privateScanFn },
+      { resolveIpsFn: vi.fn().mockResolvedValue([]), scanFn: privateScanFn },
     );
     expect(blockedRes.status).toBe(400);
     expect(hasNonPublicIp({ domain: "x", scannedAt: "", hosting: { ipAddresses: { v4: ["127.0.0.1"], v6: [] } } })).toBe(true);
+  });
+
+  it("enforces per-IP rate limiting via binding or built-in window", async () => {
+    const scanFn = vi.fn().mockResolvedValue({
+      domain: "example.com",
+      scannedAt: "2026-11-30T00:00:00Z",
+      hosting: { ipAddresses: { v4: ["93.184.216.34"], v6: [] } },
+    });
+    const resolveIpsFn = vi.fn().mockResolvedValue(["93.184.216.34"]);
+
+    const makeReq = (domain: string) =>
+      new Request(`https://cloudtracer.dev/api/scan?domain=${domain}`, {
+        headers: { "CF-Connecting-IP": "203.0.113.10" },
+      });
+
+    const r1 = await handleRequest(makeReq("one.example"), env, {
+      resolveIpsFn,
+      scanFn,
+      maxRequestsPerWindow: 2,
+      windowMs: 60_000,
+      nowFn: () => 1000,
+    });
+    const r2 = await handleRequest(makeReq("two.example"), env, {
+      resolveIpsFn,
+      scanFn,
+      maxRequestsPerWindow: 2,
+      windowMs: 60_000,
+      nowFn: () => 2000,
+    });
+    const r3 = await handleRequest(makeReq("three.example"), env, {
+      resolveIpsFn,
+      scanFn,
+      maxRequestsPerWindow: 2,
+      windowMs: 60_000,
+      nowFn: () => 3000,
+    });
+
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+    expect(r3.status).toBe(429);
+    expect(r3.headers.get("Retry-After")).toBe("60");
+
+    // Optional Cloudflare Rate Limiter binding takes precedence when configured.
+    const limitedEnv = createMockEnv(
+      {},
+      { SCAN_RATE_LIMITER: { limit: vi.fn().mockResolvedValue({ success: false }) } },
+    );
+    const bindingBlocked = await handleRequest(makeReq("four.example"), limitedEnv, {
+      resolveIpsFn,
+      scanFn,
+    });
+    expect(bindingBlocked.status).toBe(429);
   });
 
   it("parses Accept quality values accurately", () => {

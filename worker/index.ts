@@ -5,12 +5,31 @@ export interface AssetFetcher {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
+export interface RateLimiterBinding {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface CacheLike {
+  match(request: RequestInfo | URL): Promise<Response | undefined>;
+  put(request: RequestInfo | URL, response: Response): Promise<void>;
+}
+
+export interface ExecutionContextLike {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 export interface WorkerEnv {
   ASSETS: AssetFetcher;
+  SCAN_RATE_LIMITER?: RateLimiterBinding;
 }
 
 export interface WorkerDeps {
   scanFn?: (domain: string) => Promise<ScanResult>;
+  resolveIpsFn?: (domain: string) => Promise<string[]>;
+  cache?: CacheLike;
+  nowFn?: () => number;
+  maxRequestsPerWindow?: number;
+  windowMs?: number;
 }
 
 const MARKDOWN_ROUTES: Record<string, { html: string; md: string }> = {
@@ -38,6 +57,80 @@ const BLOCKED_SUFFIXES = [
 const LABEL_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TLD_RE = /^(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})$/;
 const IPV4_RE = /^\d+(?:\.\d+){3}$/;
+
+const SCAN_CACHE_TTL_SECONDS = 300;
+const DEFAULT_RATE_LIMIT_MAX = 10;
+const DEFAULT_RATE_LIMIT_WINDOW_MS = 60_000;
+const MAX_RATE_LIMIT_KEYS = 2048;
+
+const isolateRateLimitStore = new Map<string, number[]>();
+
+export function resetRateLimitStore(): void {
+  isolateRateLimitStore.clear();
+}
+
+function getClientIp(request: Request): string {
+  const cfIp = request.headers.get("CF-Connecting-IP")?.trim();
+  if (cfIp) return cfIp;
+  const xff = request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim();
+  if (xff) return xff;
+  return "anonymous";
+}
+
+async function checkRateLimit(
+  request: Request,
+  env: WorkerEnv,
+  deps: WorkerDeps,
+): Promise<boolean> {
+  const key = getClientIp(request);
+
+  if (env.SCAN_RATE_LIMITER) {
+    const outcome = await env.SCAN_RATE_LIMITER.limit({ key });
+    return outcome.success;
+  }
+
+  const now = (deps.nowFn ?? Date.now)();
+  const windowMs = deps.windowMs ?? DEFAULT_RATE_LIMIT_WINDOW_MS;
+  const maxRequests = deps.maxRequestsPerWindow ?? DEFAULT_RATE_LIMIT_MAX;
+
+  const existing = isolateRateLimitStore.get(key) ?? [];
+  const recent = existing.filter((ts) => now - ts < windowMs);
+  if (recent.length >= maxRequests) {
+    isolateRateLimitStore.set(key, recent);
+    return false;
+  }
+
+  recent.push(now);
+  isolateRateLimitStore.set(key, recent);
+
+  if (isolateRateLimitStore.size > MAX_RATE_LIMIT_KEYS) {
+    for (const [entryKey, timestamps] of isolateRateLimitStore) {
+      const valid = timestamps.filter((ts) => now - ts < windowMs);
+      if (valid.length === 0) {
+        isolateRateLimitStore.delete(entryKey);
+      } else {
+        isolateRateLimitStore.set(entryKey, valid);
+      }
+      if (isolateRateLimitStore.size <= MAX_RATE_LIMIT_KEYS / 2) break;
+    }
+  }
+
+  return true;
+}
+
+function getDefaultCache(deps: WorkerDeps): CacheLike | undefined {
+  if (deps.cache) return deps.cache;
+  const maybeCaches = (globalThis as unknown as { caches?: { default?: CacheLike } }).caches;
+  return maybeCaches?.default;
+}
+
+async function defaultResolveIps(domain: string): Promise<string[]> {
+  const [v4, v6] = await Promise.all([
+    browserPlatform.dns.resolveA(domain),
+    browserPlatform.dns.resolveAaaa(domain),
+  ]);
+  return [...v4, ...v6];
+}
 
 export function normalizePublicHostname(raw: string): string | null {
   const trimmed = raw.trim().toLowerCase();
@@ -75,11 +168,7 @@ export function normalizePublicHostname(raw: string): string | null {
   return host;
 }
 
-export function hasNonPublicIp(result: ScanResult): boolean {
-  const ips = [
-    ...(result.hosting?.ipAddresses.v4 ?? []),
-    ...(result.hosting?.ipAddresses.v6 ?? []),
-  ];
+export function hasNonPublicIpList(ips: string[]): boolean {
   for (const ip of ips) {
     try {
       const parsed = ipaddr.parse(ip);
@@ -89,6 +178,14 @@ export function hasNonPublicIp(result: ScanResult): boolean {
     }
   }
   return false;
+}
+
+export function hasNonPublicIp(result: ScanResult): boolean {
+  const ips = [
+    ...(result.hosting?.ipAddresses.v4 ?? []),
+    ...(result.hosting?.ipAddresses.v6 ?? []),
+  ];
+  return hasNonPublicIpList(ips);
 }
 
 export function prefersMarkdown(acceptHeader: string | null): boolean {
@@ -151,13 +248,22 @@ function applyStandardHeaders(
   }
 }
 
-function jsonResponse(body: unknown, status = 200): Response {
+function jsonResponse(
+  body: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
   });
+  if (extraHeaders) {
+    for (const [k, v] of Object.entries(extraHeaders)) {
+      headers.set(k, v);
+    }
+  }
   return new Response(JSON.stringify(body), { status, headers });
 }
 
@@ -165,6 +271,7 @@ export async function handleRequest(
   request: Request,
   env: WorkerEnv,
   deps: WorkerDeps = {},
+  ctx?: ExecutionContextLike,
 ): Promise<Response> {
   const url = new URL(request.url);
 
@@ -190,7 +297,40 @@ export async function handleRequest(
       );
     }
 
+    // Serve cached scan results before applying rate limits or upstream fan-out.
+    const cache = getDefaultCache(deps);
+    const cacheKey = new Request(
+      `https://cloudtracer.dev/api/scan?domain=${encodeURIComponent(domain)}`,
+      { method: "GET" },
+    );
+    if (cache) {
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+    }
+
+    const allowed = await checkRateLimit(request, env, deps);
+    if (!allowed) {
+      const retrySeconds = Math.ceil((deps.windowMs ?? DEFAULT_RATE_LIMIT_WINDOW_MS) / 1000);
+      return jsonResponse(
+        { error: "Rate limit exceeded. Wait a minute and try again." },
+        429,
+        { "Retry-After": String(retrySeconds) },
+      );
+    }
+
     try {
+      // Pre-scan DNS check rejects non-unicast targets before runScan performs
+      // outbound HTTP requests. Cloudflare's edge also blocks private IP fetches
+      // from Workers; the post-scan check below remains as an additional backstop.
+      const resolveIpsFn = deps.resolveIpsFn ?? defaultResolveIps;
+      const preResolvedIps = await resolveIpsFn(domain);
+      if (hasNonPublicIpList(preResolvedIps)) {
+        return jsonResponse(
+          { error: "Private or reserved IP targets are not permitted." },
+          400,
+        );
+      }
+
       const scanFn = deps.scanFn ?? ((d: string) => runScan(d, browserPlatform));
       const result = await scanFn(domain);
       if (hasNonPublicIp(result)) {
@@ -199,7 +339,19 @@ export async function handleRequest(
           400,
         );
       }
-      return jsonResponse(result, 200);
+
+      const response = jsonResponse(result, 200, {
+        "Cache-Control": `public, max-age=${SCAN_CACHE_TTL_SECONDS}`,
+      });
+      if (cache) {
+        const putPromise = cache.put(cacheKey, response.clone());
+        if (ctx) {
+          ctx.waitUntil(putPromise);
+        } else {
+          await putPromise;
+        }
+      }
+      return response;
     } catch {
       return jsonResponse({ error: "Scan failed. Try again shortly." }, 502);
     }
@@ -225,7 +377,7 @@ export async function handleRequest(
 }
 
 export default {
-  fetch(request: Request, env: WorkerEnv): Promise<Response> {
-    return handleRequest(request, env);
+  fetch(request: Request, env: WorkerEnv, ctx?: ExecutionContextLike): Promise<Response> {
+    return handleRequest(request, env, {}, ctx);
   },
 };
