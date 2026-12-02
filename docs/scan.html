@@ -259,9 +259,20 @@
         actionsEl.hidden = false;
       }
 
+      let activeScanId = 0;
+      let activeController = null;
+
       async function runDomainScan(raw) {
         const domain = raw.trim();
         if (!domain) return;
+
+        const scanId = ++activeScanId;
+        if (activeController) {
+          activeController.abort();
+        }
+        const controller = new AbortController();
+        activeController = controller;
+
         input.value = domain;
         submitBtn.disabled = true;
         statusEl.classList.remove("is-error");
@@ -274,7 +285,10 @@
         window.history.replaceState({}, "", nextUrl.toString());
 
         try {
-          const res = await fetch("/api/scan?domain=" + encodeURIComponent(domain));
+          const res = await fetch("/api/scan?domain=" + encodeURIComponent(domain), {
+            signal: controller.signal,
+          });
+          if (scanId !== activeScanId) return;
           const contentType = res.headers.get("content-type") || "";
           let data = null;
           if (contentType.includes("application/json")) {
@@ -284,6 +298,7 @@
               data = null;
             }
           }
+          if (scanId !== activeScanId) return;
           if (!res.ok) {
             throw new Error((data && data.error) || "Scan failed (HTTP " + res.status + ").");
           }
@@ -294,10 +309,16 @@
           statusEl.textContent = "Completed scan for " + data.domain + ".";
           renderResult(data);
         } catch (err) {
+          if (scanId !== activeScanId || (err instanceof DOMException && err.name === "AbortError")) {
+            return;
+          }
           statusEl.classList.add("is-error");
           statusEl.textContent = err instanceof Error ? err.message : "Scan failed.";
         } finally {
-          submitBtn.disabled = false;
+          if (scanId === activeScanId) {
+            submitBtn.disabled = false;
+            activeController = null;
+          }
         }
       }
 
