@@ -76,13 +76,15 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 7 November 2026</p>
+          <p class="muted">Last updated: 1 December 2026</p>
 
           <p class="lede">
-            <strong>The sites you scan and the results you get are not
-            collected or tracked.</strong> Not the domain, not the tab you are
-            on, not the report. That is the line worth reading this page for,
-            and the rest of this document explains how it holds.
+            <strong>The sites you scan and the results you get are not tracked
+            in analytics or stored in a user history.</strong> On the CLI,
+            Chrome extension, and agent skill, scans run entirely on your own
+            machine. On the public web scanner (<code>cloudtracer.dev/scan</code>),
+            scans run on a CloudTracer Cloudflare Worker and successful results
+            are cached by domain for up to 5 minutes.
           </p>
 
           <p>
@@ -92,11 +94,42 @@
           </p>
 
           <h2>How scanning works</h2>
+          <h3>CLI, Chrome extension, and agent skill</h3>
           <p>
-            Every CloudTracer scan runs on your own machine. There is no
-            CloudTracer server in the path, no account, and nothing to log in
-            to. The CLI and the Chrome extension both read public infrastructure
-            records directly from the sources that publish them:
+            Every scan from the CLI, Chrome extension, or agent skill runs on
+            your own machine. There is no CloudTracer server in the path, no
+            account, and nothing to log in to. Results are not written to disk,
+            closing the extension popup discards them, and no history of what
+            you have scanned is kept anywhere.
+          </p>
+
+          <h3>Public web scanner (<code>cloudtracer.dev/scan</code>)</h3>
+          <p>
+            Scans started from <code>cloudtracer.dev/scan</code> run on a
+            CloudTracer-operated Cloudflare Worker at <code>/api/scan</code>,
+            not on your own machine. Because your browser sends the target
+            hostname in the <code>/api/scan?domain=&lt;domain&gt;</code>
+            request, the scanned domain reaches that Worker and Cloudflare's
+            edge infrastructure.
+          </p>
+          <ul>
+            <li>
+              Successful scan responses are cached by domain in Cloudflare's
+              edge cache for up to 5 minutes (300 seconds) so repeated lookups
+              of the same domain do not repeat upstream queries. They are not
+              otherwise stored in a database or user history.
+            </li>
+            <li>
+              To prevent abuse, the Worker enforces a per-IP rate limit using a
+              short-lived (60-second) window.
+            </li>
+          </ul>
+
+          <h3>Public infrastructure sources queried</h3>
+          <p>
+            Whether a scan runs locally (CLI, Chrome extension, agent skill) or
+            on the web scanner Worker, CloudTracer reads public infrastructure
+            records from the sources that publish them:
           </p>
           <ul>
             <li><strong>Cloudflare DNS over HTTPS</strong> for DNS records</li>
@@ -106,24 +139,24 @@
             </li>
             <li>
               <strong>Certificate Transparency logs</strong> via crt.sh, in the
-              extension, for TLS certificate details. The CLI reads the live
-              certificate directly instead.
+              extension and web scanner, for TLS certificate details. The CLI
+              reads the live certificate directly instead.
             </li>
             <li>
               <strong>The scanned site itself</strong>, for response headers and
               page HTML, to identify its CDN and any third-party scripts
             </li>
+            <li>
+              <strong>Cloudflare Workers and edge network</strong> (web scanner
+              only), which execute <code>/api/scan</code> and cache successful
+              results for up to 5 minutes
+            </li>
           </ul>
           <p>
-            Those services necessarily see the domain you are looking up, in the
-            same way they would for any DNS query or web request your browser
-            already makes. They do not learn who you are from CloudTracer, and
-            CloudTracer tells them nothing else. Each operates under its own
-            privacy policy.
-          </p>
-          <p>
-            Results are not written to disk. Closing the extension popup
-            discards them. No history of what you have scanned is kept anywhere.
+            Those services necessarily see the domain being looked up, in the
+            same way they would for any DNS query or web request. They do not
+            learn who you are from CloudTracer, and CloudTracer tells them
+            nothing else. Each operates under its own privacy policy.
           </p>
 
           <h2>Analytics</h2>
