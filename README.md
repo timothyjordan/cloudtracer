@@ -96,9 +96,10 @@ Then load it in Chrome:
 
 Use `npm run dev:ext` for a watch build while developing.
 
-> Note: the SSL/TLS card is derived from Certificate Transparency logs (crt.sh),
-> which is best-effort and occasionally unavailable. The CLI reads the live
-> certificate directly instead.
+> Note: the SSL/TLS card is derived from Certificate Transparency logs
+> (CertSpotter with `crt.sh` fallback), which is best-effort and omits the
+> negotiated TLS protocol version. The CLI reads the live certificate directly
+> instead.
 
 ## Releasing
 

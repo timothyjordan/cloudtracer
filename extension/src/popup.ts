@@ -289,7 +289,7 @@ function sslCard(r: ScanResult, done: boolean): HTMLElement {
     if (r.ssl.san.length) body.appendChild(row("SANs", String(r.ssl.san.length)));
   } else if (done) {
     body.appendChild(primary("Unavailable", true));
-    body.appendChild(row("", "Certificate Transparency lookup failed (crt.sh)"));
+    body.appendChild(row("", "Certificate Transparency lookup failed"));
     set("CT logs");
   } else {
     fillPending(body, r.ssl, done);

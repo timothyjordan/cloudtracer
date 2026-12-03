@@ -105,9 +105,9 @@
               <tr>
                 <td>SSL / TLS</td>
                 <td>Live TLS socket (exact cert + protocol)</td>
-                <td>Certificate Transparency (crt.sh; no protocol)</td>
+                <td>Certificate Transparency (CertSpotter / crt.sh; no protocol)</td>
                 <td>Live TLS socket (runs CLI)</td>
-                <td>Certificate Transparency (crt.sh)</td>
+                <td>Certificate Transparency (CertSpotter / crt.sh)</td>
               </tr>
               <tr>
                 <td>TLS handshake timing</td>
@@ -149,10 +149,10 @@
               (<code>node:tls</code>) and reads the live certificate straight from
               the server, including the negotiated TLS protocol version. Browsers
               cannot open raw sockets, so the extension and web scanner reconstruct
-              certificate details from Certificate Transparency logs
-              (<code>crt.sh</code>): issuer and expiry dates are reliable, but the
-              TLS protocol version is omitted and lookups depend on
-              <code>crt.sh</code> availability.
+              certificate details from Certificate Transparency logs (CertSpotter
+              with <code>crt.sh</code> fallback): issuer and expiry dates are
+              reliable, but the TLS protocol version is omitted and lookups depend
+              on public CT log availability.
             </li>
             <li>
               <strong>Performance / TLS timing:</strong> The CLI measures the real

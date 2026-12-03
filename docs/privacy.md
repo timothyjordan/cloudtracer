@@ -50,9 +50,9 @@ that publish them:
 - **Cloudflare DNS over HTTPS** (`cloudflare-dns.com`) for DNS records
 - **RDAP registry services**, with a WHOIS fallback in the CLI, for domain
   registration data
-- **Certificate Transparency logs** via `crt.sh`, in the extension and web
-  scanner, for TLS certificate details. The CLI reads the live certificate
-  directly instead.
+- **Certificate Transparency logs** via SSLMate CertSpotter (`api.certspotter.com`)
+  with `crt.sh` as a fallback, in the extension and web scanner, for TLS
+  certificate details. The CLI reads the live certificate directly instead.
 - **The scanned site itself**, for response headers and page HTML, to identify
   its CDN and any third-party scripts
 - **Cloudflare Workers and edge network** (web scanner only), which execute

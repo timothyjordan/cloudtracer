@@ -12,7 +12,7 @@ All four CloudTracer surfaces share the same compiled provider database and matc
 | --- | --- | --- | --- | --- |
 | **Install** | `npx cloudtracer` | [Chrome Web Store](https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk) | `npx skills add timothyjordan/cloudtracer` | None (`https://cloudtracer.dev/scan.html`) |
 | **DNS, CDN, Hosting, Email, Third-party** | Full | Full (same logic) | Full (runs CLI) | Full (same logic) |
-| **SSL / TLS** | Live TLS socket (exact cert + protocol) | Certificate Transparency (`crt.sh`; no protocol) | Live TLS socket (runs CLI) | Certificate Transparency (`crt.sh`) |
+| **SSL / TLS** | Live TLS socket (exact cert + protocol) | Certificate Transparency (CertSpotter / `crt.sh`; no protocol) | Live TLS socket (runs CLI) | Certificate Transparency (CertSpotter / `crt.sh`) |
 | **TLS handshake timing** | Real handshake latency | Not available (`n/a`) | Real handshake latency | Not available |
 | **Registration** | RDAP + WHOIS fallback | RDAP only | RDAP + WHOIS fallback | RDAP only |
 | **Execution** | Local Node.js | 100% client-side in browser | Local agent shell | Cloudflare Worker edge |
@@ -20,7 +20,7 @@ All four CloudTracer surfaces share the same compiled provider database and matc
 
 ## Where the CLI (and Agent Skill) are genuinely better
 
-- **SSL / TLS:** The CLI opens a real TLS socket (`node:tls`) and reads the live certificate from the server, including the negotiated protocol version. The extension and web scanner reconstruct certificates from Certificate Transparency logs (`crt.sh`), where issuer and expiry dates are reliable but protocol version is unavailable.
+- **SSL / TLS:** The CLI opens a real TLS socket (`node:tls`) and reads the live certificate from the server, including the negotiated protocol version. The extension and web scanner reconstruct certificates from Certificate Transparency logs (CertSpotter with `crt.sh` fallback), where issuer and expiry dates are reliable but protocol version is unavailable.
 - **Performance / TLS timing:** The CLI measures real TLS handshake latency; the extension omits it (`n/a`).
 - **Registration:** All surfaces try RDAP first, and the CLI falls back to WHOIS when RDAP does not cover a TLD.
 

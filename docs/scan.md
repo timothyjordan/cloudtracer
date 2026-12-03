@@ -12,7 +12,7 @@ Run a live infrastructure scan at <https://cloudtracer.dev/scan.html> (or link d
 
 `GET https://cloudtracer.dev/api/scan?domain=example.com`
 
-Returns a JSON `ScanResult` containing Registration (RDAP), DNS, CDN/WAF, Hosting/ASN, SSL/TLS (Certificate Transparency via crt.sh), Email (MX, SPF, DMARC), Third-Party Services, and Performance timings. Private and reserved IP targets are rejected.
+Returns a JSON `ScanResult` containing Registration (RDAP), DNS, CDN/WAF, Hosting/ASN, SSL/TLS (Certificate Transparency via CertSpotter with crt.sh fallback), Email (MX, SPF, DMARC), Third-Party Services, and Performance timings. Private and reserved IP targets are rejected.
 
 ## When to use the CLI or Chrome extension instead
 
