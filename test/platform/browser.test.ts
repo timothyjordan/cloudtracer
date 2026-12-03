@@ -89,61 +89,148 @@ describe("browserPlatform.dns (DNS-over-HTTPS)", () => {
   });
 });
 
-describe("browserPlatform.getCertificate (crt.sh)", () => {
-  it("maps the most recent valid cert into SslInfo", async () => {
+describe("browserPlatform.getCertificate (CertSpotter + crt.sh fallback)", () => {
+  it("resolves the most recent valid non-revoked cert from CertSpotter without hitting crt.sh", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => [
         {
-          issuer_name: "C=US, O=Let's Encrypt, CN=R3",
-          common_name: "example.com",
-          name_value: "example.com\nwww.example.com\nexample.com",
-          not_before: "2020-01-01T00:00:00",
-          not_after: "2030-01-01T00:00:00",
+          dns_names: ["example.com", "www.example.com", "example.com"],
+          issuer: {
+            friendly_name: "Google Trust Services",
+            name: "C=US, O=Google Trust Services, CN=WE2",
+          },
+          not_before: "2025-06-01T00:00:00Z",
+          not_after: "2035-06-01T00:00:00Z",
+          revoked: false,
+        },
+        {
+          // newer but revoked, should not be preferred over active cert
+          dns_names: ["example.com"],
+          issuer: {
+            friendly_name: "Revoked CA",
+            name: "C=US, O=Revoked CA, CN=Revoked",
+          },
+          not_before: "2026-01-01T00:00:00Z",
+          not_after: "2036-01-01T00:00:00Z",
+          revoked: true,
         },
         {
           // older issuance, should not be chosen
-          issuer_name: "C=US, O=Old CA, CN=Old",
-          common_name: "example.com",
-          name_value: "example.com",
-          not_before: "2019-01-01T00:00:00",
-          not_after: "2019-06-01T00:00:00",
+          dns_names: ["example.com"],
+          issuer: {
+            friendly_name: "Old CA",
+            name: "C=US, O=Old CA, CN=Old",
+          },
+          not_before: "2019-01-01T00:00:00Z",
+          not_after: "2019-06-01T00:00:00Z",
+          revoked: false,
         },
       ],
     });
 
     const ssl = await browserPlatform.getCertificate("example.com");
     expect(ssl).toBeDefined();
-    expect(ssl!.issuer).toBe("Let's Encrypt");
+    expect(ssl!.issuer).toBe("Google Trust Services");
     expect(ssl!.subject).toBe("example.com");
     expect(ssl!.san).toEqual(["example.com", "www.example.com"]); // deduped
     expect(ssl!.protocol).toBe("unknown");
     expect(ssl!.daysUntilExpiry).toBeGreaterThan(0);
-    expect(ssl!.validTo).toBe("2030-01-01T00:00:00.000Z");
+    expect(ssl!.validTo).toBe("2035-06-01T00:00:00.000Z");
+
+    // Only CertSpotter was queried; crt.sh was not called.
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const url = mockFetch.mock.calls[0][0] as string;
+    expect(url).toContain("api.certspotter.com/v1/issuances");
+    expect(url).toContain("domain=example.com");
+    expect(url).toContain("match_wildcards=true");
   });
 
-  it("falls back to CN when the issuer has no O field", async () => {
+  it("matches single-label wildcard SANs and falls back to friendly_name when issuer.name is absent", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: async () => [
         {
-          issuer_name: "CN=Some Internal CA",
-          common_name: "internal.example",
-          name_value: "internal.example",
-          not_before: "2025-01-01T00:00:00",
-          not_after: "2035-01-01T00:00:00",
+          dns_names: ["*.google.com"],
+          issuer: { friendly_name: "Google Trust Services" },
+          not_before: "2025-01-01T00:00:00Z",
+          not_after: "2035-01-01T00:00:00Z",
+          revoked: false,
+        },
+        {
+          // newer but does not cover mail.google.com
+          dns_names: ["other.google.com"],
+          issuer: { friendly_name: "Other CA" },
+          not_before: "2026-01-01T00:00:00Z",
+          not_after: "2036-01-01T00:00:00Z",
+          revoked: false,
         },
       ],
     });
+
+    const ssl = await browserPlatform.getCertificate("mail.google.com");
+    expect(ssl).toBeDefined();
+    expect(ssl!.issuer).toBe("Google Trust Services");
+    expect(ssl!.subject).toBe("*.google.com");
+    expect(ssl!.san).toEqual(["*.google.com"]);
+  });
+
+  it("falls back to crt.sh when CertSpotter returns HTTP 429", async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: false, status: 429 })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          {
+            issuer_name: "C=US, O=Let's Encrypt, CN=R3",
+            common_name: "example.com",
+            name_value: "example.com\nwww.example.com\nexample.com",
+            not_before: "2020-01-01T00:00:00",
+            not_after: "2030-01-01T00:00:00",
+          },
+          {
+            issuer_name: "C=US, O=Old CA, CN=Old",
+            common_name: "example.com",
+            name_value: "example.com",
+            not_before: "2019-01-01T00:00:00",
+            not_after: "2019-06-01T00:00:00",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ ok: false, status: 502 });
+
+    const ssl = await browserPlatform.getCertificate("example.com");
+    expect(ssl).toBeDefined();
+    expect(ssl!.issuer).toBe("Let's Encrypt");
+    expect(ssl!.subject).toBe("example.com");
+    expect(ssl!.san).toEqual(["example.com", "www.example.com"]);
+    expect(ssl!.validTo).toBe("2030-01-01T00:00:00.000Z");
+  });
+
+  it("falls back to crt.sh when CertSpotter returns an empty array", async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => [
+          {
+            issuer_name: "CN=Some Internal CA",
+            common_name: "internal.example",
+            name_value: "internal.example",
+            not_before: "2025-01-01T00:00:00",
+            not_after: "2035-01-01T00:00:00",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({ ok: false, status: 502 });
 
     const ssl = await browserPlatform.getCertificate("internal.example");
     expect(ssl!.issuer).toBe("Some Internal CA");
   });
 
-  it("resolves from the second variant when the first one fails", async () => {
-    // Both query variants are issued concurrently; the first (exclude=expired)
-    // fails here, so the result must still come from the fallback variant.
+  it("resolves from the second crt.sh variant when CertSpotter and first crt.sh variant fail", async () => {
     mockFetch
+      .mockRejectedValueOnce(new Error("certspotter timeout"))
       .mockRejectedValueOnce(new Error("502 bad gateway"))
       .mockResolvedValueOnce({
         ok: true,
@@ -162,13 +249,19 @@ describe("browserPlatform.getCertificate (crt.sh)", () => {
     expect(ssl!.issuer).toBe("Let's Encrypt");
   });
 
-  it("returns undefined for an empty crt.sh result", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [] });
+  it("returns undefined when both CertSpotter and crt.sh return empty results", async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => [] })
+      .mockResolvedValueOnce({ ok: true, json: async () => [] });
     expect(await browserPlatform.getCertificate("example.com")).toBeUndefined();
   });
 
-  it("returns undefined when the request fails", async () => {
-    mockFetch.mockRejectedValueOnce(new Error("timeout"));
+  it("returns undefined when all CT requests fail", async () => {
+    mockFetch
+      .mockRejectedValueOnce(new Error("certspotter timeout"))
+      .mockRejectedValueOnce(new Error("crt.sh timeout"))
+      .mockRejectedValueOnce(new Error("crt.sh 502"));
     expect(await browserPlatform.getCertificate("example.com")).toBeUndefined();
   });
 });

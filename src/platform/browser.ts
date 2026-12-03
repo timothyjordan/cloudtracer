@@ -4,9 +4,10 @@ import type { DnsResolver, Platform } from "./types.js";
 /**
  * Browser platform: everything over plain HTTPS so it runs in a Chrome
  * extension with no backend. DNS uses Cloudflare DNS-over-HTTPS, and the TLS
- * certificate is derived from Certificate Transparency logs (crt.sh) since a
- * browser cannot open a raw TLS socket. `whois` and `measureTlsMs` are omitted
- * (not possible in the browser); the scanners degrade gracefully without them.
+ * certificate is derived from Certificate Transparency logs (CertSpotter with
+ * crt.sh fallback) since a browser cannot open a raw TLS socket. `whois` and
+ * `measureTlsMs` are omitted (not possible in the browser); the scanners
+ * degrade gracefully without them.
  */
 export const browserPlatform: Platform = {
   dns: createDohResolver(),
@@ -91,7 +92,27 @@ function createDohResolver(): DnsResolver {
   };
 }
 
-// ---- Certificate via Certificate Transparency logs (crt.sh) ------------------
+// ---- Certificate via Certificate Transparency logs ---------------------------
+
+interface CtCertificate {
+  issuer: string;
+  subject?: string;
+  san: string[];
+  notBefore: string;
+  notAfter: string;
+  revoked?: boolean;
+}
+
+interface CertSpotterEntry {
+  dns_names?: string[];
+  issuer?: {
+    friendly_name?: string;
+    name?: string;
+  };
+  not_before?: string;
+  not_after?: string;
+  revoked?: boolean;
+}
 
 interface CrtShEntry {
   issuer_name: string;
@@ -101,42 +122,54 @@ interface CrtShEntry {
   not_after: string;
 }
 
+const CERTSPOTTER_TIMEOUT_MS = 8000;
+const CRTSH_TIMEOUT_MS = 12000;
+
 async function getCertificate(domain: string): Promise<SslInfo | undefined> {
-  const entries = await fetchCrtSh(domain);
-  if (!entries || entries.length === 0) return undefined;
+  const fromCertSpotter = await fetchCertSpotter(domain);
+  const certSpotterSsl = fromCertSpotter
+    ? selectCertificate(fromCertSpotter, domain)
+    : undefined;
+  if (certSpotterSsl) return certSpotterSsl;
+
+  const fromCrtSh = await fetchCrtSh(domain);
+  return fromCrtSh ? selectCertificate(fromCrtSh, domain) : undefined;
+}
+
+function selectCertificate(
+  entries: CtCertificate[],
+  domain: string,
+): SslInfo | undefined {
+  if (entries.length === 0) return undefined;
 
   try {
     const now = Date.now();
     const dated = entries
       .map((e) => ({
         e,
-        from: Date.parse(asUtc(e.not_before)),
-        to: Date.parse(asUtc(e.not_after)),
+        from: Date.parse(asUtc(e.notBefore)),
+        to: Date.parse(asUtc(e.notAfter)),
       }))
       .filter((x) => !isNaN(x.from) && !isNaN(x.to));
     if (dated.length === 0) return undefined;
 
-    // Prefer certs that actually cover this exact host over subdomain certs,
-    // then a currently-valid one, then the most recently issued.
-    const covering = dated.filter((x) => certCovers(x.e, domain));
-    const pool = covering.length ? covering : dated;
+    // Prefer non-revoked certs, then certs covering this host (exact or
+    // single-label wildcard), then currently valid ones, then most recently issued.
+    const active = dated.filter((x) => !x.e.revoked);
+    const nonRevokedPool = active.length ? active : dated;
+    const covering = nonRevokedPool.filter((x) => certCovers(x.e, domain));
+    const pool = covering.length ? covering : nonRevokedPool;
     const currentlyValid = pool.filter((x) => x.from <= now && x.to > now);
     const chosen = (currentlyValid.length ? currentlyValid : pool).sort(
       (a, b) => b.from - a.from,
     )[0];
 
-    const san = Array.from(
-      new Set(
-        chosen.e.name_value
-          .split(/\n/)
-          .map((s) => s.trim())
-          .filter(Boolean),
-      ),
-    );
+    const san = Array.from(new Set(chosen.e.san.map((s) => s.trim()).filter(Boolean)));
+    const coveringSan = san.find((name) => nameCovers(name, domain));
 
     return {
-      issuer: parseIssuer(chosen.e.issuer_name),
-      subject: chosen.e.common_name || domain,
+      issuer: chosen.e.issuer,
+      subject: chosen.e.subject || coveringSan || san[0] || domain,
       san,
       validFrom: new Date(chosen.from).toISOString(),
       validTo: new Date(chosen.to).toISOString(),
@@ -149,16 +182,48 @@ async function getCertificate(domain: string): Promise<SslInfo | undefined> {
   }
 }
 
-const CRTSH_TIMEOUT_MS = 12000;
+/**
+ * Fetch active certificate issuances from SSLMate's public CertSpotter API.
+ * CORS-enabled and fast even for high-volume domains like google.com where
+ * crt.sh frequently times out. Returns null on rate limits (429) or errors so
+ * the caller can fall back to crt.sh.
+ */
+async function fetchCertSpotter(domain: string): Promise<CtCertificate[] | null> {
+  const q = encodeURIComponent(domain);
+  const url = `https://api.certspotter.com/v1/issuances?domain=${q}&match_wildcards=true&expand=dns_names&expand=issuer`;
+  try {
+    const res = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(CERTSPOTTER_TIMEOUT_MS),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as unknown;
+    if (!Array.isArray(data)) return null;
+
+    return (data as CertSpotterEntry[])
+      .filter((e) => Boolean(e.not_before && e.not_after))
+      .map((e) => ({
+        issuer: e.issuer?.name
+          ? parseIssuer(e.issuer.name)
+          : e.issuer?.friendly_name || "Unknown",
+        san: Array.isArray(e.dns_names) ? e.dns_names : [],
+        notBefore: e.not_before!,
+        notAfter: e.not_after!,
+        revoked: e.revoked,
+      }));
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Fetch certificate entries from crt.sh. The service is intermittently slow and
- * returns 502s, so we issue two query variants concurrently and resolve on the
- * first that returns certificates rather than waiting on them in series.
- * `exclude=expired` returns a small current-cert payload; the plain query is the
- * fallback. Returns null if every attempt fails.
+ * Fetch certificate entries from crt.sh as a fallback. The service is
+ * intermittently slow and returns 502s, so we issue two query variants
+ * concurrently and resolve on the first that returns certificates rather than
+ * waiting on them in series. `exclude=expired` returns a small current-cert
+ * payload; the plain query is the fallback. Returns null if every attempt fails.
  */
-function fetchCrtSh(domain: string): Promise<CrtShEntry[] | null> {
+function fetchCrtSh(domain: string): Promise<CtCertificate[] | null> {
   const q = encodeURIComponent(domain);
   const variants = [
     `https://crt.sh/?q=${q}&output=json&exclude=expired`,
@@ -169,7 +234,7 @@ function fetchCrtSh(domain: string): Promise<CrtShEntry[] | null> {
   // with an empty array (no certs) or null (every attempt failed).
   return new Promise((resolve) => {
     let remaining = variants.length;
-    let fallback: CrtShEntry[] | null = null;
+    let fallback: CtCertificate[] | null = null;
     for (const variant of variants) {
       variant
         .then((value) => {
@@ -183,7 +248,7 @@ function fetchCrtSh(domain: string): Promise<CrtShEntry[] | null> {
   });
 }
 
-async function fetchCrtShVariant(url: string): Promise<CrtShEntry[] | null> {
+async function fetchCrtShVariant(url: string): Promise<CtCertificate[] | null> {
   try {
     const res = await fetch(url, {
       headers: { accept: "application/json" },
@@ -191,20 +256,39 @@ async function fetchCrtShVariant(url: string): Promise<CrtShEntry[] | null> {
     });
     if (!res.ok) return null;
     const data = (await res.json()) as unknown;
-    return Array.isArray(data) ? (data as CrtShEntry[]) : null;
+    if (!Array.isArray(data)) return null;
+
+    return (data as CrtShEntry[]).map((e) => ({
+      issuer: parseIssuer(e.issuer_name),
+      subject: e.common_name,
+      san: e.name_value
+        .split(/\n/)
+        .map((s) => s.trim())
+        .filter(Boolean),
+      notBefore: e.not_before,
+      notAfter: e.not_after,
+    }));
   } catch {
     // transient failure (502 / timeout)
     return null;
   }
 }
 
-/** Does a crt.sh entry cover this exact host (by common name or a SAN line)? */
-function certCovers(entry: CrtShEntry, domain: string): boolean {
-  if (entry.common_name === domain) return true;
-  return entry.name_value
-    .split(/\n/)
-    .map((s) => s.trim().toLowerCase())
-    .includes(domain.toLowerCase());
+/** Does a CT certificate cover this host (by subject or SAN, including single-label wildcards)? */
+function certCovers(entry: CtCertificate, domain: string): boolean {
+  if (entry.subject && nameCovers(entry.subject, domain)) return true;
+  return entry.san.some((name) => nameCovers(name, domain));
+}
+
+function nameCovers(pattern: string, domain: string): boolean {
+  const p = pattern.trim().toLowerCase();
+  const d = domain.trim().toLowerCase();
+  if (p === d) return true;
+  if (!p.startsWith("*.")) return false;
+  const suffix = p.slice(1); // includes leading dot, e.g. ".google.com"
+  if (!d.endsWith(suffix)) return false;
+  const prefix = d.slice(0, d.length - suffix.length);
+  return prefix.length > 0 && !prefix.includes(".");
 }
 
 /** crt.sh timestamps look like "2026-01-01T00:00:00" with no zone; treat as UTC. */
