@@ -200,17 +200,20 @@ async function fetchCertSpotter(domain: string): Promise<CtCertificate[] | null>
     const data = (await res.json()) as unknown;
     if (!Array.isArray(data)) return null;
 
-    return (data as CertSpotterEntry[])
-      .filter((e) => Boolean(e.not_before && e.not_after))
-      .map((e) => ({
-        issuer: e.issuer?.name
-          ? parseIssuer(e.issuer.name)
-          : e.issuer?.friendly_name || "Unknown",
-        san: Array.isArray(e.dns_names) ? e.dns_names : [],
-        notBefore: e.not_before!,
-        notAfter: e.not_after!,
-        revoked: e.revoked,
-      }));
+    return (data as CertSpotterEntry[]).flatMap((e) => {
+      if (!e.not_before || !e.not_after) return [];
+      return [
+        {
+          issuer: e.issuer?.name
+            ? parseIssuer(e.issuer.name)
+            : e.issuer?.friendly_name || "Unknown",
+          san: Array.isArray(e.dns_names) ? e.dns_names : [],
+          notBefore: e.not_before,
+          notAfter: e.not_after,
+          revoked: e.revoked,
+        },
+      ];
+    });
   } catch {
     return null;
   }
