@@ -168,6 +168,7 @@
     input.value = domain;
     submitBtn.disabled = true;
     statusEl.classList.remove("is-error");
+    statusEl.classList.add("is-loading");
     statusEl.textContent = "Scanning " + domain + "...";
     resultsEl.hidden = true;
     actionsEl.hidden = true;
@@ -198,16 +199,19 @@
         throw new Error("Unexpected response from scanner (HTTP " + res.status + ").");
       }
       latestResult = data;
+      statusEl.classList.remove("is-loading");
       statusEl.textContent = "Completed scan for " + data.domain + ".";
       renderResult(data);
     } catch (err) {
       if (scanId !== activeScanId || (err instanceof DOMException && err.name === "AbortError")) {
         return;
       }
+      statusEl.classList.remove("is-loading");
       statusEl.classList.add("is-error");
       statusEl.textContent = err instanceof Error ? err.message : "Scan failed.";
     } finally {
       if (scanId === activeScanId) {
+        statusEl.classList.remove("is-loading");
         submitBtn.disabled = false;
         activeController = null;
       }

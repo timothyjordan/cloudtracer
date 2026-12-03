@@ -472,6 +472,31 @@ button:focus-visible {
   font-weight: 500;
 }
 
+.scan-status.is-loading {
+  background: linear-gradient(
+    90deg,
+    var(--fg-muted) 0%,
+    var(--fg-muted) 36%,
+    var(--cyan) 50%,
+    var(--fg-muted) 64%,
+    var(--fg-muted) 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: scan-shimmer 1.6s linear infinite;
+}
+
+@keyframes scan-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .scan-output {
   margin-top: 24px;
 }
@@ -1279,5 +1304,10 @@ section h2 {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .scan-status.is-loading {
+    background: none;
+    color: var(--fg-muted);
   }
 }
