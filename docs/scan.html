@@ -23,21 +23,46 @@
           <span class="wordmark-prompt">$</span>
           <span class="wordmark-name">cloudtracer</span>
         </a>
-        <nav>
-          <a href="/scan.html" aria-current="page">Try Online</a>
-          <a href="/compare.html">Compare</a>
-          <a
-            href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
-            rel="noopener"
-            target="_blank"
-            >Chrome Extension</a
-          >
-          <a
-            href="https://github.com/timothyjordan/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >GitHub</a
-          >
+        <nav aria-label="Primary">
+          <div class="nav-links">
+            <a class="nav-link" href="/compare.html">Compare</a>
+            <a class="nav-link" href="/#features">Features</a>
+            <a class="nav-link" href="/#usage">Usage</a>
+          </div>
+          <div class="nav-actions">
+            <a
+              class="nav-badge-btn nav-badge-cws"
+              href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+              rel="noopener"
+              target="_blank"
+              aria-label="Available in the Chrome Web Store"
+            >
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="#fff" />
+                <path fill="#EA4335" d="M24 2A22 22 0 0 1 43.05 13H24a11 11 0 0 0-9.53 5.5L5.1 12.6A22 22 0 0 1 24 2Z" />
+                <path fill="#34A853" d="M5.1 12.6 14.47 18.5A11 11 0 0 0 24 35l-4.7 10.5A22 22 0 0 1 5.1 12.6Z" />
+                <path fill="#FBBC05" d="M43.05 13A22 22 0 0 1 19.3 45.5L24 35a11 11 0 0 0 9.53-16.5L43.05 13Z" />
+                <circle cx="24" cy="24" r="10.5" fill="#fff" />
+                <circle cx="24" cy="24" r="8.2" fill="#4285F4" />
+              </svg>
+              <span class="nav-badge-text">
+                <span class="nav-badge-sub">Available in the</span>
+                <span class="nav-badge-main">Chrome Web Store</span>
+              </span>
+            </a>
+            <a
+              class="nav-badge-btn"
+              href="https://github.com/timothyjordan/cloudtracer"
+              rel="noopener"
+              target="_blank"
+              aria-label="CloudTracer on GitHub"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
         </nav>
       </div>
     </header>
@@ -72,20 +97,20 @@
         <div class="scan-chips" aria-label="Example domains">
           <span>Examples:</span>
           <button type="button" class="scan-chip" data-domain="cloudtracer.dev">cloudtracer.dev</button>
-          <button type="button" class="scan-chip" data-domain="stripe.com">stripe.com</button>
-          <button type="button" class="scan-chip" data-domain="vercel.com">vercel.com</button>
+          <button type="button" class="scan-chip" data-domain="wikipedia.com">wikipedia.com</button>
+          <button type="button" class="scan-chip" data-domain="nytimes.com">nytimes.com</button>
         </div>
 
         <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
 
         <div id="scan-actions" class="scan-actions" hidden>
-          <strong id="scan-heading"></strong>
+          <strong id="scan-heading" class="scan-heading"></strong>
           <button id="copy-json" class="btn btn-ghost" type="button">Copy JSON</button>
         </div>
 
         <div id="scan-results" class="scan-grid" hidden></div>
 
-        <p class="muted" style="margin-top: 28px; font-size: 0.875rem;">
+        <p class="scan-footnote">
           Need live TLS socket inspection, WHOIS fallback, or scriptable output?
           Run <code>npx cloudtracer example.com</code> locally, or install the
           <a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome extension</a>
@@ -114,242 +139,8 @@
       </div>
     </footer>
 
+    <script src="scanner.js" defer></script>
     <script>
-      const form = document.getElementById("scan-form");
-      const input = document.getElementById("domain-input");
-      const submitBtn = document.getElementById("scan-submit");
-      const statusEl = document.getElementById("scan-status");
-      const actionsEl = document.getElementById("scan-actions");
-      const headingEl = document.getElementById("scan-heading");
-      const copyBtn = document.getElementById("copy-json");
-      const resultsEl = document.getElementById("scan-results");
-      let latestResult = null;
-
-      function el(tag, className, text) {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
-        return node;
-      }
-
-      function card(title, primaryText, rows, muted = false) {
-        const section = el("section", "scan-card");
-        section.appendChild(el("h2", "", title));
-        section.appendChild(el("p", muted ? "scan-primary is-muted" : "scan-primary", primaryText));
-        for (const line of rows) {
-          if (line) section.appendChild(el("p", "scan-kv", line));
-        }
-        return section;
-      }
-
-      function renderResult(r) {
-        const frag = document.createDocumentFragment();
-
-        if (r.registration) {
-          frag.appendChild(
-            card("Registration", r.registration.registrar, [
-              r.registration.registeredDate ? "Registered: " + r.registration.registeredDate.slice(0, 10) : "",
-              r.registration.expirationDate ? "Expires: " + r.registration.expirationDate.slice(0, 10) : "",
-              "Source: " + r.registration.source.toUpperCase(),
-            ]),
-          );
-        } else {
-          frag.appendChild(card("Registration", "Not found", [], true));
-        }
-
-        if (r.dns) {
-          frag.appendChild(
-            card(
-              "DNS",
-              r.dns.provider ? r.dns.provider.name : "Unknown provider",
-              r.dns.nameservers.length ? ["NS: " + r.dns.nameservers.slice(0, 4).join(", ")] : [],
-              !r.dns.provider,
-            ),
-          );
-        }
-
-        if (r.cdn && r.cdn.providers.length) {
-          frag.appendChild(
-            card(
-              "CDN / WAF",
-              r.cdn.providers.map((p) => p.provider.name).join(", "),
-              r.cdn.providers.flatMap((p) => p.evidence).slice(0, 3),
-            ),
-          );
-        } else {
-          frag.appendChild(card("CDN / WAF", "None detected", [], true));
-        }
-
-        if (r.hosting) {
-          const h = r.hosting;
-          let title = h.provider ? h.provider.name : "Unknown provider";
-          let muted = !h.provider;
-          const rows = [];
-          if (h.platform && h.behindCdn) {
-            title = h.platform.name + " (behind " + h.behindCdn + ")";
-            muted = false;
-          } else if (h.platform && h.provider && h.platform.name !== h.provider.name) {
-            title = h.platform.name + " (on " + h.provider.name + ")";
-            muted = false;
-          } else if (h.platform) {
-            title = h.platform.name;
-            muted = false;
-          } else if (h.behindCdn) {
-            title = "Origin: unknown (behind " + h.behindCdn + ")";
-            muted = true;
-          }
-          if (h.asn) rows.push("ASN: " + h.asn.number + " (" + h.asn.name + ")");
-          const ips = [...h.ipAddresses.v4, ...h.ipAddresses.v6].slice(0, 4);
-          if (ips.length) rows.push("IP: " + ips.join(", "));
-          frag.appendChild(card("Hosting", title, rows, muted));
-        }
-
-        if (r.ssl) {
-          frag.appendChild(
-            card("SSL / TLS", r.ssl.issuer, [
-              "Expires: " + r.ssl.validTo.slice(0, 10) + " (" + r.ssl.daysUntilExpiry + "d)",
-              r.ssl.san.length ? "SANs: " + r.ssl.san.length : "",
-            ]),
-          );
-        } else {
-          frag.appendChild(card("SSL / TLS", "Unavailable (CT logs)", [], true));
-        }
-
-        if (r.email) {
-          const auth = [];
-          if (r.email.spf) auth.push("SPF");
-          if (r.email.dmarc) auth.push("DMARC");
-          frag.appendChild(
-            card(
-              "Email",
-              r.email.provider ? r.email.provider.name : r.email.mxRecords.length ? "Custom" : "No mail",
-              [
-                r.email.mxRecords.length ? "MX: " + r.email.mxRecords.slice(0, 2).map((m) => m.exchange).join(", ") : "",
-                auth.length ? "Auth: " + auth.join(", ") : "",
-              ],
-              !r.email.provider,
-            ),
-          );
-        }
-
-        if (r.thirdPartyServices && r.thirdPartyServices.length) {
-          frag.appendChild(
-            card(
-              "Third-Party Services",
-              r.thirdPartyServices.length + " detected",
-              [r.thirdPartyServices.map((s) => s.name).join(", ")],
-            ),
-          );
-        } else {
-          frag.appendChild(card("Third-Party Services", "None detected", [], true));
-        }
-
-        if (r.performance) {
-          frag.appendChild(
-            card("Performance", r.performance.totalResponseMs >= 0 ? r.performance.totalResponseMs + "ms total" : "Measured", [
-              r.performance.dnsResolutionMs >= 0 ? "DNS: " + r.performance.dnsResolutionMs + "ms" : "",
-              r.performance.ttfbMs >= 0 ? "TTFB: " + r.performance.ttfbMs + "ms" : "",
-            ]),
-          );
-        }
-
-        resultsEl.replaceChildren(frag);
-        resultsEl.hidden = false;
-        headingEl.textContent = r.domain;
-        actionsEl.hidden = false;
-      }
-
-      let activeScanId = 0;
-      let activeController = null;
-
-      async function runDomainScan(raw) {
-        const domain = raw.trim();
-        if (!domain) return;
-
-        const scanId = ++activeScanId;
-        if (activeController) {
-          activeController.abort();
-        }
-        const controller = new AbortController();
-        activeController = controller;
-
-        input.value = domain;
-        submitBtn.disabled = true;
-        statusEl.classList.remove("is-error");
-        statusEl.textContent = "Scanning " + domain + "...";
-        resultsEl.hidden = true;
-        actionsEl.hidden = true;
-
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set("domain", domain);
-        window.history.replaceState({}, "", nextUrl.toString());
-
-        try {
-          const res = await fetch("/api/scan?domain=" + encodeURIComponent(domain), {
-            signal: controller.signal,
-          });
-          if (scanId !== activeScanId) return;
-          const contentType = res.headers.get("content-type") || "";
-          let data = null;
-          if (contentType.includes("application/json")) {
-            try {
-              data = await res.json();
-            } catch {
-              data = null;
-            }
-          }
-          if (scanId !== activeScanId) return;
-          if (!res.ok) {
-            throw new Error((data && data.error) || "Scan failed (HTTP " + res.status + ").");
-          }
-          if (!data) {
-            throw new Error("Unexpected response from scanner (HTTP " + res.status + ").");
-          }
-          latestResult = data;
-          statusEl.textContent = "Completed scan for " + data.domain + ".";
-          renderResult(data);
-        } catch (err) {
-          if (scanId !== activeScanId || (err instanceof DOMException && err.name === "AbortError")) {
-            return;
-          }
-          statusEl.classList.add("is-error");
-          statusEl.textContent = err instanceof Error ? err.message : "Scan failed.";
-        } finally {
-          if (scanId === activeScanId) {
-            submitBtn.disabled = false;
-            activeController = null;
-          }
-        }
-      }
-
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        void runDomainScan(input.value);
-      });
-
-      document.querySelectorAll(".scan-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const d = chip.getAttribute("data-domain");
-          if (d) void runDomainScan(d);
-        });
-      });
-
-      copyBtn.addEventListener("click", async () => {
-        if (!latestResult) return;
-        try {
-          await navigator.clipboard.writeText(JSON.stringify(latestResult, null, 2));
-          copyBtn.textContent = "Copied";
-          setTimeout(() => {
-            copyBtn.textContent = "Copy JSON";
-          }, 1400);
-        } catch {
-          copyBtn.textContent = "Copy failed";
-        }
-      });
-
-      const initial = new URLSearchParams(window.location.search).get("domain");
-      if (initial) void runDomainScan(initial);
-
       const y = document.getElementById("year");
       if (y) y.textContent = String(new Date().getFullYear());
     </script>

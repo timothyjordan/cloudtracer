@@ -30,7 +30,7 @@
             "description": "CloudTracer scans a domain and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.",
             "url": "https://cloudtracer.dev/",
             "inLanguage": "en",
-            "dateModified": "2026-11-30"
+            "dateModified": "2026-12-03"
           },
           {
             "@type": "BreadcrumbList",
@@ -119,35 +119,107 @@
           <span class="wordmark-prompt">$</span>
           <span class="wordmark-name">cloudtracer</span>
         </a>
-        <nav>
-          <a href="/scan.html">Try Online</a>
-          <a href="/compare.html">Compare</a>
-          <a href="#features">Features</a>
-          <a href="#usage">Usage</a>
-          <a
-            href="https://github.com/timothyjordan/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >GitHub</a
-          >
+        <nav aria-label="Primary">
+          <div class="nav-links">
+            <a class="nav-link" href="/compare.html">Compare</a>
+            <a class="nav-link" href="#features">Features</a>
+            <a class="nav-link" href="#usage">Usage</a>
+          </div>
+          <div class="nav-actions">
+            <a
+              class="nav-badge-btn nav-badge-cws"
+              href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+              rel="noopener"
+              target="_blank"
+              aria-label="Available in the Chrome Web Store"
+            >
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="#fff" />
+                <path fill="#EA4335" d="M24 2A22 22 0 0 1 43.05 13H24a11 11 0 0 0-9.53 5.5L5.1 12.6A22 22 0 0 1 24 2Z" />
+                <path fill="#34A853" d="M5.1 12.6 14.47 18.5A11 11 0 0 0 24 35l-4.7 10.5A22 22 0 0 1 5.1 12.6Z" />
+                <path fill="#FBBC05" d="M43.05 13A22 22 0 0 1 19.3 45.5L24 35a11 11 0 0 0 9.53-16.5L43.05 13Z" />
+                <circle cx="24" cy="24" r="10.5" fill="#fff" />
+                <circle cx="24" cy="24" r="8.2" fill="#4285F4" />
+              </svg>
+              <span class="nav-badge-text">
+                <span class="nav-badge-sub">Available in the</span>
+                <span class="nav-badge-main">Chrome Web Store</span>
+              </span>
+            </a>
+            <a
+              class="nav-badge-btn"
+              href="https://github.com/timothyjordan/cloudtracer"
+              rel="noopener"
+              target="_blank"
+              aria-label="CloudTracer on GitHub"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
         </nav>
       </div>
     </header>
 
     <main id="main">
-      <section class="hero container" aria-labelledby="hero-title">
-        <h1 id="hero-title">
-          Know where any website <span class="accent">really</span> lives.
-        </h1>
-        <p class="lede">
-          Audit your own stack, vet a vendor, or understand a competitor's
-          infrastructure. CloudTracer scans a domain and prints registrar, DNS,
-          CDN, hosting, SSL, email, and third-party services as a single tree.
-        </p>
+      <section class="hero container" id="try" aria-labelledby="hero-title">
+        <div class="hero-intro">
+          <h1 id="hero-title">
+            Know where any website <span class="accent">really</span> lives.
+          </h1>
+          <p class="lede">
+            Audit your own stack, vet a vendor, or understand a competitor's
+            infrastructure. CloudTracer scans a domain and prints registrar, DNS,
+            CDN, hosting, SSL, email, and third-party services as a single tree.
+          </p>
+        </div>
+
+        <div class="hero-scanner" aria-label="Live domain scanner">
+          <form id="scan-form" class="scan-form">
+            <label class="visually-hidden" for="domain-input">Domain name</label>
+            <input
+              id="domain-input"
+              class="scan-input"
+              name="domain"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Enter any domain, e.g. example.com"
+              required
+            />
+            <button id="scan-submit" class="btn btn-primary" type="submit">
+              Trace domain
+            </button>
+          </form>
+
+          <div class="scan-chips" aria-label="Example domains">
+            <span>Try an example:</span>
+            <button type="button" class="scan-chip" data-domain="cloudtracer.dev">cloudtracer.dev</button>
+            <button type="button" class="scan-chip" data-domain="wikipedia.com">wikipedia.com</button>
+            <button type="button" class="scan-chip" data-domain="nytimes.com">nytimes.com</button>
+          </div>
+
+          <p id="scan-status" class="scan-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="scan-output">
+          <div id="scan-actions" class="scan-actions" hidden>
+            <strong id="scan-heading" class="scan-heading"></strong>
+            <button id="copy-json" class="btn btn-ghost" type="button">Copy JSON</button>
+          </div>
+
+          <div id="scan-results" class="scan-grid" hidden></div>
+        </div>
 
         <div class="surfaces" aria-label="Ways to use CloudTracer">
           <div class="surface-card">
-            <h2 class="surface-card-title">Chrome Extension</h2>
+            <div class="surface-card-head">
+              <h2 class="surface-card-title">Chrome Extension</h2>
+            </div>
             <p class="surface-card-desc">
               One-click stack breakdown for your active tab. Runs 100% locally in your browser.
             </p>
@@ -156,24 +228,18 @@
               href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
               rel="noopener"
               target="_blank"
-              >Add to Chrome →</a
             >
+              Add to Chrome →
+            </a>
           </div>
 
-          <div class="surface-card">
-            <h2 class="surface-card-title">Agent Skill</h2>
-            <p class="surface-card-desc">
-              Let Claude Code, Cursor, Codex, and other coding agents inspect stacks directly.
-            </p>
-            <div
-              class="install"
-              role="group"
-              aria-label="Install agent skill command"
-              data-copy="npx skills add timothyjordan/cloudtracer"
-              data-command="npx-skills-add"
-            >
-              <span class="install-prompt" aria-hidden="true">$</span>
-              <code class="install-cmd">npx skills add timothyjordan/cloudtracer</code>
+          <div
+            class="surface-card install"
+            data-copy="npx skills add timothyjordan/cloudtracer"
+            data-command="npx-skills-add"
+          >
+            <div class="surface-card-head">
+              <h2 class="surface-card-title">Agent Skill</h2>
               <button
                 type="button"
                 class="install-copy"
@@ -182,22 +248,26 @@
                 Copy
               </button>
             </div>
-          </div>
-
-          <div class="surface-card">
-            <h2 class="surface-card-title">CLI</h2>
             <p class="surface-card-desc">
-              Live TLS socket, WHOIS fallback, and JSON, YAML, or Markdown piping.
+              Let Claude Code, Cursor, Codex, and other coding agents inspect stacks directly.
             </p>
-            <div
-              class="install"
-              role="group"
-              aria-label="Install CLI command"
-              data-copy="npx cloudtracer example.com"
-              data-command="npx-scan"
+            <button
+              type="button"
+              class="install-bar"
+              aria-label="Copy npx skills add timothyjordan/cloudtracer"
             >
               <span class="install-prompt" aria-hidden="true">$</span>
-              <code class="install-cmd">npx cloudtracer example.com</code>
+              <code class="install-cmd">npx skills add timothyjordan/cloudtracer</code>
+            </button>
+          </div>
+
+          <div
+            class="surface-card install"
+            data-copy="npx cloudtracer example.com"
+            data-command="npx-scan"
+          >
+            <div class="surface-card-head">
+              <h2 class="surface-card-title">CLI</h2>
               <button
                 type="button"
                 class="install-copy"
@@ -206,39 +276,153 @@
                 Copy
               </button>
             </div>
+            <p class="surface-card-desc">
+              Live TLS socket, WHOIS fallback, and JSON, YAML, or Markdown piping.
+            </p>
+            <button
+              type="button"
+              class="install-bar"
+              aria-label="Copy npx cloudtracer example.com"
+            >
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code class="install-cmd">npx cloudtracer example.com</code>
+            </button>
           </div>
-        </div>
-
-        <div class="hero-ctas">
-          <a class="btn btn-primary" href="/scan.html">Try Online →</a>
-          <a class="btn btn-ghost" href="/compare.html">Compare tools</a>
-          <a
-            class="btn btn-ghost"
-            href="https://github.com/timothyjordan/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >View on GitHub</a
-          >
-          <a
-            class="btn btn-ghost"
-            href="https://www.npmjs.com/package/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >npm package</a
-          >
         </div>
       </section>
 
-      <section class="demo container" aria-labelledby="demo-title">
-        <h2 id="demo-title" class="visually-hidden">Example output</h2>
-        <div class="terminal" role="img" aria-label="CloudTracer output for cloudtracer.dev">
-          <div class="terminal-chrome" aria-hidden="true">
-            <span class="dot dot-red"></span>
-            <span class="dot dot-yellow"></span>
-            <span class="dot dot-green"></span>
-            <span class="terminal-title">cloudtracer: cloudtracer.dev</span>
+      <section class="features" id="features" aria-labelledby="features-title">
+        <div class="container">
+          <h2 id="features-title">Eight scanners in three categories</h2>
+
+          <div class="feature-groups">
+            <section class="feature-group">
+              <h3 class="feature-group-label">Who runs the domain</h3>
+              <dl class="scanner-list">
+                <dt>Registration</dt>
+                <dd>
+                  Registrar, registration date, and expiration via RDAP with a
+                  WHOIS fallback.
+                </dd>
+                <dt>DNS</dt>
+                <dd>
+                  Authoritative nameservers and the provider behind them
+                  (Cloudflare, Route 53, NS1, and others).
+                </dd>
+              </dl>
+            </section>
+
+            <section class="feature-group">
+              <h3 class="feature-group-label">How it's served</h3>
+              <dl class="scanner-list">
+                <dt>CDN</dt>
+                <dd>
+                  CDN and WAF detection from response headers (Cloudflare,
+                  Fastly, CloudFront, Akamai, and more).
+                </dd>
+                <dt>Hosting</dt>
+                <dd>
+                  IPv4/IPv6, ASN, and the hosting platform (including Vercel,
+                  Netlify, Fly.io, and GitHub Pages), distinguishing CDN edges
+                  from origin hosts.
+                </dd>
+                <dt>SSL / TLS</dt>
+                <dd>
+                  Issuer, protocol version, SANs, and days-until-expiry with
+                  traffic-light coloring.
+                </dd>
+                <dt>Performance</dt>
+                <dd>
+                  DNS resolution, TLS handshake, TTFB, total response time, and
+                  content size.
+                </dd>
+              </dl>
+            </section>
+
+            <section class="feature-group">
+              <h3 class="feature-group-label">What's bolted on</h3>
+              <dl class="scanner-list">
+                <dt>Email</dt>
+                <dd>
+                  MX provider, SPF, and DMARC presence for a quick read on
+                  deliverability posture.
+                </dd>
+                <dt>Third-Party Services</dt>
+                <dd>
+                  Analytics, marketing, and monitoring tools embedded in the
+                  page, detected from the rendered HTML.
+                </dd>
+              </dl>
+            </section>
           </div>
-          <pre class="terminal-body"><span class="t-dim">$</span> <span class="t-fg">cloudtracer cloudtracer.dev</span>
+        </div>
+      </section>
+
+      <section class="usage-section" id="usage" aria-labelledby="usage-title">
+        <div class="container">
+          <h2 id="usage-title">Usage</h2>
+
+          <div class="usage-grid">
+            <div class="usage-docs">
+              <h3>Quick start</h3>
+              <pre class="code-block"><span class="t-dim">$</span> npx cloudtracer example.com</pre>
+
+              <h3>Install the agent skill</h3>
+              <pre class="code-block"><span class="t-dim">$</span> npx skills add timothyjordan/cloudtracer</pre>
+
+              <h3>Install globally</h3>
+              <pre class="code-block"><span class="t-dim">$</span> npm install -g cloudtracer
+<span class="t-dim">$</span> cloudtracer example.com</pre>
+
+              <h3>Options</h3>
+              <div class="options-table-wrap">
+                <table class="options-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Flag</th>
+                      <th scope="col">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>--json</code></td>
+                      <td>Output as JSON</td>
+                    </tr>
+                    <tr>
+                      <td><code>--yaml</code></td>
+                      <td>Output as YAML</td>
+                    </tr>
+                    <tr>
+                      <td><code>--markdown</code></td>
+                      <td>Output as Markdown with a Mermaid diagram</td>
+                    </tr>
+                    <tr>
+                      <td><code>--verbose</code></td>
+                      <td>Print debug information while scanning</td>
+                    </tr>
+                    <tr>
+                      <td><code>--timeout &lt;ms&gt;</code></td>
+                      <td>Per-scanner timeout in milliseconds (default 10000)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Pipe it anywhere</h3>
+              <pre class="code-block"><span class="t-dim">$</span> cloudtracer example.com --json | jq '.hosting'
+<span class="t-dim">$</span> cloudtracer example.com --markdown &gt; report.md</pre>
+            </div>
+
+            <aside class="usage-demo" aria-label="Example CLI terminal output">
+              <p class="terminal-caption">Example CLI output</p>
+              <div class="terminal" role="img" aria-label="CloudTracer output for cloudtracer.dev">
+                <div class="terminal-chrome" aria-hidden="true">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                  <span class="terminal-title">cloudtracer: cloudtracer.dev</span>
+                </div>
+                <pre class="terminal-body"><span class="t-dim">$</span> <span class="t-fg">cloudtracer cloudtracer.dev</span>
 
   <span class="t-cyan t-bold">🌐 cloudtracer.dev</span>
 
@@ -248,18 +432,19 @@
   │   Expires    : Apr 20, 2027
   ├── <span class="t-yellow t-bold">DNS</span>
   │   Provider     : Cloudflare
-  │   Nameservers  : wally.ns.cloudflare.com, wilson.ns.cloudflare.com
+  │   Nameservers  : wally.ns.cloudflare.com,
+  │                  wilson.ns.cloudflare.com
   ├── <span class="t-yellow t-bold">CDN</span>
-  │   Cloudflare (Header: cf-ray: a5d98c92dd5633fc-SJC; Header: server: cloudflare; Header: cf-cache-status: DYNAMIC)
+  │   Cloudflare (cf-ray, server, cf-cache-status)
   ├── <span class="t-yellow t-bold">Hosting</span>
   │   Origin   : unknown (behind Cloudflare)
-  │   ASN      : 13335 (CLOUDFLARENET - Cloudflare, Inc., US)
+  │   ASN      : 13335 (CLOUDFLARENET, US)
   │   IPv4     : 104.21.54.121, 172.67.138.133
-  │   IPv6     : 2606:4700:3037::6815:3679, 2606:4700:3033::ac43:8a85
+  │   IPv6     : 2606:4700:3037::6815:3679
   ├── <span class="t-yellow t-bold">SSL/TLS</span>
   │   Issuer   : Let's Encrypt
   │   Protocol : TLSv1.3
-  │   Expires  : Feb 17, 2027 <span class="t-yellow">(89 days remaining)</span>
+  │   Expires  : Feb 17, 2027 <span class="t-yellow">(89d left)</span>
   │   SANs     : *.cloudtracer.dev, cloudtracer.dev
   ├── <span class="t-yellow t-bold">Performance</span>
   │   DNS      : <span class="t-green">18ms</span>
@@ -270,127 +455,10 @@
   └── <span class="t-yellow t-bold">Third-Party Services</span>
       Analytics : PostHog
 </pre>
+              </div>
+            </aside>
+          </div>
         </div>
-      </section>
-
-      <section class="features container" id="features" aria-labelledby="features-title">
-        <h2 id="features-title">Eight scanners, one tree</h2>
-        <p class="section-lede">
-          Each scan runs every layer in parallel. Here is what each row tells you.
-        </p>
-
-        <div class="feature-groups">
-          <section class="feature-group">
-            <h3 class="feature-group-label">Who runs the domain</h3>
-            <dl class="scanner-list">
-              <dt>Registration</dt>
-              <dd>
-                Registrar, registration date, and expiration via RDAP with a
-                WHOIS fallback.
-              </dd>
-              <dt>DNS</dt>
-              <dd>
-                Authoritative nameservers and the provider behind them
-                (Cloudflare, Route 53, NS1, and others).
-              </dd>
-            </dl>
-          </section>
-
-          <section class="feature-group">
-            <h3 class="feature-group-label">How it's served</h3>
-            <dl class="scanner-list">
-              <dt>CDN</dt>
-              <dd>
-                CDN and WAF detection from response headers (Cloudflare,
-                Fastly, CloudFront, Akamai, and more).
-              </dd>
-              <dt>Hosting</dt>
-              <dd>
-                IPv4/IPv6, ASN, and the hosting platform (including Vercel,
-                Netlify, Fly.io, and GitHub Pages), distinguishing CDN edges
-                from origin hosts.
-              </dd>
-              <dt>SSL / TLS</dt>
-              <dd>
-                Issuer, protocol version, SANs, and days-until-expiry with
-                traffic-light coloring.
-              </dd>
-              <dt>Performance</dt>
-              <dd>
-                DNS resolution, TLS handshake, TTFB, total response time, and
-                content size.
-              </dd>
-            </dl>
-          </section>
-
-          <section class="feature-group">
-            <h3 class="feature-group-label">What's bolted on</h3>
-            <dl class="scanner-list">
-              <dt>Email</dt>
-              <dd>
-                MX provider, SPF, and DMARC presence for a quick read on
-                deliverability posture.
-              </dd>
-              <dt>Third-Party Services</dt>
-              <dd>
-                Analytics, marketing, and monitoring tools embedded in the
-                page, detected from the rendered HTML.
-              </dd>
-            </dl>
-          </section>
-        </div>
-      </section>
-
-      <section class="usage container" id="usage" aria-labelledby="usage-title">
-        <h2 id="usage-title">Usage</h2>
-
-        <h3>Quick start</h3>
-        <pre class="code-block"><span class="t-dim">$</span> npx cloudtracer example.com</pre>
-
-        <h3>Install the agent skill</h3>
-        <pre class="code-block"><span class="t-dim">$</span> npx skills add timothyjordan/cloudtracer</pre>
-
-        <h3>Install globally</h3>
-        <pre class="code-block"><span class="t-dim">$</span> npm install -g cloudtracer
-<span class="t-dim">$</span> cloudtracer example.com</pre>
-
-        <h3>Options</h3>
-        <div class="options-table-wrap">
-          <table class="options-table">
-            <thead>
-              <tr>
-                <th scope="col">Flag</th>
-                <th scope="col">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>--json</code></td>
-                <td>Output as JSON</td>
-              </tr>
-              <tr>
-                <td><code>--yaml</code></td>
-                <td>Output as YAML</td>
-              </tr>
-              <tr>
-                <td><code>--markdown</code></td>
-                <td>Output as Markdown with a Mermaid diagram</td>
-              </tr>
-              <tr>
-                <td><code>--verbose</code></td>
-                <td>Print debug information while scanning</td>
-              </tr>
-              <tr>
-                <td><code>--timeout &lt;ms&gt;</code></td>
-                <td>Per-scanner timeout in milliseconds (default 10000)</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Pipe it anywhere</h3>
-        <pre class="code-block"><span class="t-dim">$</span> cloudtracer example.com --json | jq '.hosting'
-<span class="t-dim">$</span> cloudtracer example.com --markdown &gt; report.md</pre>
       </section>
     </main>
 
@@ -405,9 +473,9 @@
           >
         </p>
         <p class="footer-links">
-          <a href="/scan.html">Try Online</a>
-          ·
           <a href="/compare.html">Compare</a>
+          ·
+          <a href="/scan.html">Standalone scanner</a>
           ·
           <a href="/AGENTS.md">Agent guide &amp; glossary</a>
           ·
@@ -425,12 +493,14 @@
       </div>
     </footer>
 
+    <script src="scanner.js" defer></script>
     <script>
       document.querySelectorAll(".install").forEach((group) => {
         const btn = group.querySelector(".install-copy");
+        const bar = group.querySelector(".install-bar");
         const text = group.dataset.copy;
         if (!btn || !text) return;
-        btn.addEventListener("click", async () => {
+        const doCopy = async () => {
           try {
             await navigator.clipboard.writeText(text);
             // Guarded: analytics must never be why a copy button stops working.
@@ -449,7 +519,9 @@
           } catch {
             btn.textContent = "Press ⌘C";
           }
-        });
+        };
+        btn.addEventListener("click", doCopy);
+        if (bar) bar.addEventListener("click", doCopy);
       });
       const y = document.getElementById("year");
       if (y) y.textContent = String(new Date().getFullYear());

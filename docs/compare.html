@@ -23,26 +23,51 @@
           <span class="wordmark-prompt">$</span>
           <span class="wordmark-name">cloudtracer</span>
         </a>
-        <nav>
-          <a href="/scan.html">Try Online</a>
-          <a href="/compare.html" aria-current="page">Compare</a>
-          <a
-            href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
-            rel="noopener"
-            target="_blank"
-            >Chrome Extension</a
-          >
-          <a
-            href="https://github.com/timothyjordan/cloudtracer"
-            rel="noopener"
-            target="_blank"
-            >GitHub</a
-          >
+        <nav aria-label="Primary">
+          <div class="nav-links">
+            <a class="nav-link" href="/compare.html" aria-current="page">Compare</a>
+            <a class="nav-link" href="/#features">Features</a>
+            <a class="nav-link" href="/#usage">Usage</a>
+          </div>
+          <div class="nav-actions">
+            <a
+              class="nav-badge-btn nav-badge-cws"
+              href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk"
+              rel="noopener"
+              target="_blank"
+              aria-label="Available in the Chrome Web Store"
+            >
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="22" fill="#fff" />
+                <path fill="#EA4335" d="M24 2A22 22 0 0 1 43.05 13H24a11 11 0 0 0-9.53 5.5L5.1 12.6A22 22 0 0 1 24 2Z" />
+                <path fill="#34A853" d="M5.1 12.6 14.47 18.5A11 11 0 0 0 24 35l-4.7 10.5A22 22 0 0 1 5.1 12.6Z" />
+                <path fill="#FBBC05" d="M43.05 13A22 22 0 0 1 19.3 45.5L24 35a11 11 0 0 0 9.53-16.5L43.05 13Z" />
+                <circle cx="24" cy="24" r="10.5" fill="#fff" />
+                <circle cx="24" cy="24" r="8.2" fill="#4285F4" />
+              </svg>
+              <span class="nav-badge-text">
+                <span class="nav-badge-sub">Available in the</span>
+                <span class="nav-badge-main">Chrome Web Store</span>
+              </span>
+            </a>
+            <a
+              class="nav-badge-btn"
+              href="https://github.com/timothyjordan/cloudtracer"
+              rel="noopener"
+              target="_blank"
+              aria-label="CloudTracer on GitHub"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+              </svg>
+              <span>GitHub</span>
+            </a>
+          </div>
         </nav>
       </div>
     </header>
 
-    <main id="main" class="prose">
+    <main id="main" class="compare-shell">
       <div class="container">
         <h1>Compare CloudTracer tools</h1>
         <p class="lede">
@@ -51,7 +76,7 @@
           runtime can legally reach versus a local Node.js process.
         </p>
 
-        <div class="options-table-wrap">
+        <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
               <tr>
@@ -64,49 +89,49 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>Install</strong></td>
+                <td>Install</td>
                 <td><code>npx cloudtracer</code></td>
                 <td><a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome Web Store</a></td>
                 <td><code>npx skills add timothyjordan/cloudtracer</code></td>
-                <td>None (<a href="/scan.html">cloudtracer.dev/scan</a>)</td>
+                <td>None (<a href="/#try">cloudtracer.dev</a>)</td>
               </tr>
               <tr>
-                <td><strong>DNS, CDN, Hosting, Email, Third-party</strong></td>
+                <td>DNS, CDN, Hosting, Email, Third-party</td>
                 <td>Full</td>
                 <td>Full (same logic)</td>
                 <td>Full (runs CLI)</td>
                 <td>Full (same logic)</td>
               </tr>
               <tr>
-                <td><strong>SSL / TLS</strong></td>
+                <td>SSL / TLS</td>
                 <td>Live TLS socket (exact cert + protocol)</td>
                 <td>Certificate Transparency (crt.sh; no protocol)</td>
                 <td>Live TLS socket (runs CLI)</td>
                 <td>Certificate Transparency (crt.sh)</td>
               </tr>
               <tr>
-                <td><strong>TLS handshake timing</strong></td>
+                <td>TLS handshake timing</td>
                 <td>Real handshake latency</td>
                 <td>Not available (<code>n/a</code>)</td>
                 <td>Real handshake latency</td>
                 <td>Not available</td>
               </tr>
               <tr>
-                <td><strong>Registration</strong></td>
+                <td>Registration</td>
                 <td>RDAP + WHOIS fallback</td>
                 <td>RDAP only</td>
                 <td>RDAP + WHOIS fallback</td>
                 <td>RDAP only</td>
               </tr>
               <tr>
-                <td><strong>Runs locally</strong></td>
+                <td>Runs locally</td>
                 <td>Yes (your machine)</td>
                 <td>Yes (100% in browser)</td>
                 <td>Yes (agent shell)</td>
                 <td>Cloudflare Worker edge</td>
               </tr>
               <tr>
-                <td><strong>Output formats</strong></td>
+                <td>Output formats</td>
                 <td>Tree, JSON, YAML, Markdown + Mermaid</td>
                 <td>Visual cards + Copy JSON</td>
                 <td>Structured JSON/Markdown for agents</td>
@@ -116,61 +141,71 @@
           </table>
         </div>
 
-        <h2>Where the CLI (and Agent Skill) are genuinely better</h2>
-        <ul>
-          <li>
-            <strong>SSL / TLS:</strong> The CLI opens a real TLS socket
-            (<code>node:tls</code>) and reads the live certificate straight from
-            the server, including the negotiated TLS protocol version. Browsers
-            cannot open raw sockets, so the extension and web scanner reconstruct
-            certificate details from Certificate Transparency logs
-            (<code>crt.sh</code>): issuer and expiry dates are reliable, but the
-            TLS protocol version is omitted and lookups depend on
-            <code>crt.sh</code> availability.
-          </li>
-          <li>
-            <strong>Performance / TLS timing:</strong> The CLI measures the real
-            TLS handshake duration. The browser extension omits it cleanly
-            (<code>n/a</code>) rather than guessing.
-          </li>
-          <li>
-            <strong>Registration:</strong> Every surface queries RDAP first,
-            but only the CLI falls back to WHOIS when a registry lacks RDAP
-            coverage.
-          </li>
-        </ul>
+        <div class="compare-notes">
+          <h2>Where the CLI (and Agent Skill) are genuinely better</h2>
+          <ul>
+            <li>
+              <strong>SSL / TLS:</strong> The CLI opens a real TLS socket
+              (<code>node:tls</code>) and reads the live certificate straight from
+              the server, including the negotiated TLS protocol version. Browsers
+              cannot open raw sockets, so the extension and web scanner reconstruct
+              certificate details from Certificate Transparency logs
+              (<code>crt.sh</code>): issuer and expiry dates are reliable, but the
+              TLS protocol version is omitted and lookups depend on
+              <code>crt.sh</code> availability.
+            </li>
+            <li>
+              <strong>Performance / TLS timing:</strong> The CLI measures the real
+              TLS handshake duration. The browser extension omits it cleanly
+              (<code>n/a</code>) rather than guessing.
+            </li>
+            <li>
+              <strong>Registration:</strong> Every surface queries RDAP first,
+              but only the CLI falls back to WHOIS when a registry lacks RDAP
+              coverage.
+            </li>
+          </ul>
 
-        <h2>Where they are effectively equal</h2>
-        <p>
-          DNS (Cloudflare DNS-over-HTTPS in the browser versus the system
-          resolver in Node), Hosting and ASN lookups, CDN/WAF header and CNAME
-          detection, Email (MX, SPF, DMARC), and Third-Party script/framework
-          detection all run the exact same matching code and compiled provider
-          definitions.
-        </p>
+          <h2>Where they are effectively equal</h2>
+          <p>
+            DNS (Cloudflare DNS-over-HTTPS in the browser versus the system
+            resolver in Node), Hosting and ASN lookups, CDN/WAF header and CNAME
+            detection, Email (MX, SPF, DMARC), and Third-Party script/framework
+            detection all run the exact same matching code and compiled provider
+            definitions.
+          </p>
+        </div>
 
-        <h2>Where the Chrome extension wins</h2>
-        <p>
-          One click on whatever tab you are already viewing, a visual dashboard
-          that fills in progressively as each scanner finishes, and 100%
-          client-side execution with no CloudTracer server in the scan path.
-        </p>
+        <div class="compare-wins">
+          <section class="compare-win-card">
+            <h2>Where the Chrome extension wins</h2>
+            <p>
+              One click on whatever tab you are already viewing, a visual dashboard
+              that fills in progressively as each scanner finishes, and 100%
+              client-side execution with no CloudTracer server in the scan path.
+            </p>
+          </section>
 
-        <h2>Where the Agent Skill wins</h2>
-        <p>
-          Install once with
-          <code>npx skills add timothyjordan/cloudtracer</code> so coding agents
-          (Claude Code, Cursor, Codex, and other agentskills.io clients) know
-          when and how to run CloudTracer during vendor evaluations, migration
-          planning, and security audits.
-        </p>
+          <section class="compare-win-card">
+            <h2>Where the Agent Skill wins</h2>
+            <p>
+              Install once with
+              <code>npx skills add timothyjordan/cloudtracer</code> so coding agents
+              (Claude Code, Cursor, Codex, and other agentskills.io clients) know
+              when and how to run CloudTracer during vendor evaluations, migration
+              planning, and security audits.
+            </p>
+          </section>
 
-        <h2>Where the Web Scanner wins</h2>
-        <p>
-          Nothing to install on any desktop or mobile browser. Open
-          <a href="/scan.html">cloudtracer.dev/scan</a>, paste a domain, and
-          share a deep link with <code>?domain=example.com</code>.
-        </p>
+          <section class="compare-win-card">
+            <h2>Where the Web Scanner wins</h2>
+            <p>
+              Nothing to install on any desktop or mobile browser. Open
+              <a href="/#try">cloudtracer.dev</a>, paste a domain, and
+              share a deep link with <code>?domain=example.com</code>.
+            </p>
+          </section>
+        </div>
       </div>
     </main>
 
@@ -179,7 +214,7 @@
         <p class="footer-links">
           <a href="/">Home</a>
           ·
-          <a href="/scan.html">Try Online</a>
+          <a href="/scan.html">Standalone scanner</a>
           ·
           <a href="/AGENTS.md">Agent guide</a>
           ·
