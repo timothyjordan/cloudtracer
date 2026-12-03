@@ -6,13 +6,13 @@ canonical: https://cloudtracer.dev/privacy.html
 
 # CloudTracer Privacy Policy
 
-Last updated: 1 December 2026
+Last updated: 3 December 2026
 
 **The sites you scan and the results you get are not tracked in analytics or
 stored in a user history.** On the CLI, Chrome extension, and agent skill, scans
 run entirely on your own machine. On the public web scanner
-(`cloudtracer.dev/scan`), scans run on a CloudTracer Cloudflare Worker and
-successful results are cached by domain for up to 5 minutes.
+(`cloudtracer.dev` homepage and `/scan`), scans run on a CloudTracer Cloudflare
+Worker and successful results are cached by domain for up to 5 minutes.
 
 CloudTracer does collect anonymous usage analytics, on by default, and you can
 turn it off in one command or one click. What that covers is below.
@@ -26,12 +26,13 @@ machine. There is no CloudTracer server in the path, no account, and nothing to
 log in to. Results are not written to disk, closing the extension popup discards
 them, and no history of what you have scanned is kept anywhere.
 
-### Public web scanner (`cloudtracer.dev/scan`)
+### Public web scanner (`cloudtracer.dev` and `/scan`)
 
-Scans started from `cloudtracer.dev/scan` run on a CloudTracer-operated
-Cloudflare Worker at `/api/scan`, not on your own machine. Because your browser
-sends the target hostname in the `/api/scan?domain=<domain>` request, the
-scanned domain reaches that Worker and Cloudflare's edge infrastructure.
+Scans started from the `cloudtracer.dev` homepage or `/scan` run on a
+CloudTracer-operated Cloudflare Worker at `/api/scan`, not on your own machine.
+Because your browser sends the target hostname in the `/api/scan?domain=<domain>`
+request, the scanned domain reaches that Worker and Cloudflare's edge
+infrastructure.
 
 - Successful scan responses are cached by domain in Cloudflare's edge cache for
   up to 5 minutes (300 seconds) so repeated lookups of the same domain do not

@@ -107,15 +107,16 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 1 December 2026</p>
+          <p class="muted">Last updated: 3 December 2026</p>
 
           <p class="lede">
             <strong>The sites you scan and the results you get are not tracked
             in analytics or stored in a user history.</strong> On the CLI,
             Chrome extension, and agent skill, scans run entirely on your own
-            machine. On the public web scanner (<code>cloudtracer.dev/scan</code>),
-            scans run on a CloudTracer Cloudflare Worker and successful results
-            are cached by domain for up to 5 minutes.
+            machine. On the public web scanner (<code>cloudtracer.dev</code>
+            homepage and <code>/scan</code>), scans run on a CloudTracer
+            Cloudflare Worker and successful results are cached by domain for up
+            to 5 minutes.
           </p>
 
           <p>
@@ -134,14 +135,14 @@
             you have scanned is kept anywhere.
           </p>
 
-          <h3>Public web scanner (<code>cloudtracer.dev/scan</code>)</h3>
+          <h3>Public web scanner (<code>cloudtracer.dev</code> and <code>/scan</code>)</h3>
           <p>
-            Scans started from <code>cloudtracer.dev/scan</code> run on a
-            CloudTracer-operated Cloudflare Worker at <code>/api/scan</code>,
-            not on your own machine. Because your browser sends the target
-            hostname in the <code>/api/scan?domain=&lt;domain&gt;</code>
-            request, the scanned domain reaches that Worker and Cloudflare's
-            edge infrastructure.
+            Scans started from the <code>cloudtracer.dev</code> homepage or
+            <code>/scan</code> run on a CloudTracer-operated Cloudflare Worker
+            at <code>/api/scan</code>, not on your own machine. Because your
+            browser sends the target hostname in the
+            <code>/api/scan?domain=&lt;domain&gt;</code> request, the scanned
+            domain reaches that Worker and Cloudflare's edge infrastructure.
           </p>
           <ul>
             <li>

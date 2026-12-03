@@ -500,6 +500,8 @@
         const bar = group.querySelector(".install-bar");
         const text = group.dataset.copy;
         if (!btn || !text) return;
+        const original = btn.textContent;
+        let resetTimer = null;
         const doCopy = async () => {
           try {
             await navigator.clipboard.writeText(text);
@@ -509,12 +511,13 @@
                 command: group.dataset.command || "unknown",
               });
             } catch {}
-            const original = btn.textContent;
             btn.textContent = "Copied";
             btn.classList.add("is-copied");
-            setTimeout(() => {
+            if (resetTimer) clearTimeout(resetTimer);
+            resetTimer = setTimeout(() => {
               btn.textContent = original;
               btn.classList.remove("is-copied");
+              resetTimer = null;
             }, 1400);
           } catch {
             btn.textContent = "Press ⌘C";
