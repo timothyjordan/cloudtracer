@@ -13,6 +13,7 @@
       ],
       "expect": {
         "requiredLayers": [
+          "registration",
           "dns",
           "cdn",
           "hosting",
@@ -38,6 +39,10 @@
         },
         "performance": {
           "maxTotalMs": 15000
+        },
+        "registration": {
+          "requireRegistrar": true,
+          "source": "rdap"
         }
       }
     },
@@ -712,7 +717,8 @@
           "performance"
         ],
         "registration": {
-          "requireRegistrar": true
+          "requireRegistrar": true,
+          "source": "rdap"
         },
         "dns": {
           "minNameservers": 2
@@ -1034,10 +1040,10 @@
     },
     {
       "domain": "bbc.co.uk",
-      "description": ".co.uk ccTLD registration/WHOIS path and CDN",
+      "description": ".co.uk ccTLD DNS, Fastly CDN, and SSL check",
       "tags": [
         "tld:co.uk",
-        "whois"
+        "cdn:fastly"
       ],
       "expect": {
         "requiredLayers": [
@@ -1113,7 +1119,8 @@
           "performance"
         ],
         "registration": {
-          "requireRegistrar": true
+          "requireRegistrar": true,
+          "source": "rdap"
         },
         "dns": {
           "minNameservers": 2
@@ -1129,6 +1136,76 @@
         "email": {
           "requireMx": true,
           "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
+      }
+    },
+    {
+      "domain": "nic.se",
+      "description": ".se ccTLD exercising WHOIS fallback path",
+      "tags": [
+        "tld:se",
+        "whois"
+      ],
+      "expect": {
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true,
+          "source": "whois"
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
+      }
+    },
+    {
+      "domain": "nic.it",
+      "description": ".it ccTLD exercising WHOIS fallback path",
+      "tags": [
+        "tld:it",
+        "whois"
+      ],
+      "expect": {
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true,
+          "source": "whois"
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
         },
         "performance": {
           "maxTotalMs": 15000

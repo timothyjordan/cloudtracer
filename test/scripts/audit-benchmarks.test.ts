@@ -78,6 +78,14 @@ describe("audit-benchmarks manifest validation", () => {
     for (const layer of VALID_LAYERS) {
       expect(coveredLayers.has(layer)).toBe(true);
     }
+
+    const sources = new Set(
+      benchmarks
+        .map((b: { expect?: { registration?: { source?: string } } }) => b.expect?.registration?.source)
+        .filter(Boolean),
+    );
+    expect(sources.has("rdap")).toBe(true);
+    expect(sources.has("whois")).toBe(true);
   });
 });
 
