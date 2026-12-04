@@ -86,6 +86,13 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     ]
   },
   {
+    "id": "bunnycdn",
+    "name": "BunnyCDN",
+    "patterns": [
+      "*.bunny.net"
+    ]
+  },
+  {
     "id": "namecheap",
     "name": "Namecheap",
     "patterns": [
@@ -149,7 +156,12 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     "id": "hetzner",
     "name": "Hetzner",
     "patterns": [
-      "*.hetzner.com"
+      "*.hetzner.com",
+      "*.hetzner.de",
+      "*.your-server.de",
+      "*.first-ns.de",
+      "*.second-ns.de",
+      "*.second-ns.com"
     ]
   },
   {
@@ -163,7 +175,9 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     "id": "ovh",
     "name": "OVH",
     "patterns": [
-      "*.ovh.net"
+      "*.ovh.net",
+      "*.ovh.ca",
+      "*.anycast.me"
     ]
   }
 ];
@@ -227,7 +241,10 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     "headers": {
       "Server": "BunnyCDN*",
       "CDN-PullZone": "*",
-      "CDN-Uid": "*"
+      "CDN-Uid": "*",
+      "CDN-RequestId": "*",
+      "CDN-ProxyVer": "*",
+      "CDN-EdgeStorageId": "*"
     },
     "cnames": [
       "*.b-cdn.net"
@@ -407,6 +424,13 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     ]
   },
   {
+    "id": "bunnycdn",
+    "name": "BunnyCDN",
+    "asns": [
+      200325
+    ]
+  },
+  {
     "id": "azure",
     "name": "Microsoft Azure",
     "asns": [
@@ -445,7 +469,10 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "hetzner",
     "name": "Hetzner",
     "asns": [
-      24940
+      24940,
+      213230,
+      212317,
+      215859
     ]
   },
   {
@@ -496,7 +523,8 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "ovh",
     "name": "OVH",
     "asns": [
-      16276
+      16276,
+      35540
     ]
   },
   {

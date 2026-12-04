@@ -2,14 +2,25 @@
   "id": "hetzner",
   "name": "Hetzner",
   "priority": 98,
+  "verification_domains": [
+    "hetzner.com"
+  ],
   "dns": {
     "patterns": [
-      "*.hetzner.com"
+      "*.hetzner.com",
+      "*.hetzner.de",
+      "*.your-server.de",
+      "*.first-ns.de",
+      "*.second-ns.de",
+      "*.second-ns.com"
     ]
   },
   "hosting": {
     "asns": [
-      24940
+      24940,
+      213230,
+      212317,
+      215859
     ]
   }
 }

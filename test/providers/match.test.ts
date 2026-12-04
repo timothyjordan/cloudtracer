@@ -41,6 +41,15 @@ describe("matchDnsProvider", () => {
     expect(result!.name).toBe("Amazon Route 53");
   });
 
+  it("should detect BunnyCDN, Hetzner, and OVH DNS nameservers", () => {
+    expect(matchDnsProvider(["kiki.bunny.net", "coco.bunny.net"])?.name).toBe("BunnyCDN");
+    expect(matchDnsProvider(["helium.ns.hetzner.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["ns1.your-server.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["ns1.first-ns.de"])?.name).toBe("Hetzner");
+    expect(matchDnsProvider(["dns200.anycast.me"])?.name).toBe("OVH");
+    expect(matchDnsProvider(["dns10.ovh.ca"])?.name).toBe("OVH");
+  });
+
   it("should return undefined for unknown nameservers", () => {
     const result = matchDnsProvider(["ns1.unknownprovider.xyz"]);
     expect(result).toBeUndefined();
@@ -205,6 +214,14 @@ describe("matchHostingByAsn", () => {
     expect(matchHostingByAsn(400940)?.name).toBe("Railway");
     expect(matchHostingByAsn(53831)?.name).toBe("Squarespace");
     expect(matchHostingByAsn(15329)?.name).toBe("Deno Deploy");
+  });
+
+  it("should detect BunnyCDN, Hetzner, and OVH by expanded ASNs", () => {
+    expect(matchHostingByAsn(200325)?.name).toBe("BunnyCDN");
+    expect(matchHostingByAsn(213230)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(212317)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(215859)?.name).toBe("Hetzner");
+    expect(matchHostingByAsn(35540)?.name).toBe("OVH");
   });
 
   it("should return undefined for unknown ASN", () => {

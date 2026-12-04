@@ -2,14 +2,28 @@
   "id": "bunnycdn",
   "name": "BunnyCDN",
   "priority": 50,
+  "dns": {
+    "patterns": [
+      "*.bunny.net"
+    ]
+  },
   "cdn": {
     "headers": {
       "Server": "BunnyCDN*",
       "CDN-PullZone": "*",
-      "CDN-Uid": "*"
+      "CDN-Uid": "*",
+      "CDN-RequestId": "*",
+      "CDN-ProxyVer": "*",
+      "CDN-EdgeStorageId": "*"
     },
     "cnames": [
       "*.b-cdn.net"
+    ],
+    "is_cdn_edge": true
+  },
+  "hosting": {
+    "asns": [
+      200325
     ],
     "is_cdn_edge": true
   },

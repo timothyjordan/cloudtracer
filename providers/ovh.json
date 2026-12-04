@@ -2,14 +2,20 @@
   "id": "ovh",
   "name": "OVH",
   "priority": 100,
+  "verification_domains": [
+    "ovhcloud.com"
+  ],
   "dns": {
     "patterns": [
-      "*.ovh.net"
+      "*.ovh.net",
+      "*.ovh.ca",
+      "*.anycast.me"
     ]
   },
   "hosting": {
     "asns": [
-      16276
+      16276,
+      35540
     ]
   }
 }
