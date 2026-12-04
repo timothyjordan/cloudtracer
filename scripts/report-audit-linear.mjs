@@ -229,16 +229,16 @@ export function createLinearClient({
     }
 
     const metaData = await graphql(
-      `query ResolveWorkflowStatesAndLabels($teamId: String!) {
+      `query ResolveWorkflowStatesAndLabels($teamId: String!, $labelName: String!) {
         # workflowStates lookup for team
         team(id: $teamId) {
           states { nodes { id name type } }
         }
-        issueLabels(first: 100) {
-          nodes { id name }
+        issueLabels(filter: { name: { eqIgnoreCase: $labelName } }, first: 20) {
+          nodes { id name team { id } }
         }
       }`,
-      { teamId: team.id },
+      { teamId: team.id, labelName },
     );
 
     const state = (metaData?.team?.states?.nodes ?? []).find(
@@ -248,11 +248,15 @@ export function createLinearClient({
       throw new Error(`Linear workflow state "${stateName}" not found on team ${team.key}`);
     }
 
-    const label = (metaData?.issueLabels?.nodes ?? []).find(
-      (l) => l.name.toLowerCase() === labelName.toLowerCase(),
+    const matchingLabels = (metaData?.issueLabels?.nodes ?? []).filter(
+      (l) =>
+        l.name.toLowerCase() === labelName.toLowerCase() &&
+        (!l.team || l.team.id === team.id),
     );
+    const label =
+      matchingLabels.find((l) => l.team?.id === team.id) ?? matchingLabels[0];
     if (!label) {
-      throw new Error(`Linear label "${labelName}" not found`);
+      throw new Error(`Linear label "${labelName}" not found for team ${team.key}`);
     }
 
     return {

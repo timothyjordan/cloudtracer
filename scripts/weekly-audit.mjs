@@ -161,11 +161,20 @@ export function buildAuditReport({
       const mapped = PROVIDER_LAYER_TO_SCANNER_LAYER[layer] ?? layer;
       return !systemicLayers.has(mapped);
     });
+    const nonSystemicTimedOut = (p.timedOutLayers ?? []).filter((layer) => {
+      const mapped = PROVIDER_LAYER_TO_SCANNER_LAYER[layer] ?? layer;
+      return !systemicLayers.has(mapped);
+    });
     const hasNewSignals = (p.newSignals?.length ?? 0) > 0;
     const hasAllDomainErrors =
       (p.domains?.length ?? 0) > 0 && p.domains.every((d) => !d.ok);
 
-    if (nonSystemicMissed.length === 0 && !hasNewSignals && !hasAllDomainErrors) {
+    if (
+      nonSystemicMissed.length === 0 &&
+      nonSystemicTimedOut.length === 0 &&
+      !hasNewSignals &&
+      !hasAllDomainErrors
+    ) {
       continue;
     }
 
@@ -173,8 +182,8 @@ export function buildAuditReport({
     if (nonSystemicMissed.length > 0) {
       details.push(`Missed layers: ${nonSystemicMissed.join(", ")}`);
     }
-    if (p.timedOutLayers?.length) {
-      details.push(`Timed out layers: ${p.timedOutLayers.join(", ")}`);
+    if (nonSystemicTimedOut.length > 0) {
+      details.push(`Timed out layers: ${nonSystemicTimedOut.join(", ")}`);
     }
     for (const sig of p.newSignals ?? []) {
       if (sig.type === "unrecorded_asn") {
@@ -320,7 +329,6 @@ async function scanOnce(scanFn, domain, timeoutMs) {
         domain,
         result: latest,
         timedOut: true,
-        error: err instanceof Error ? err.message : String(err),
         durationMs: Date.now() - started,
       };
     }

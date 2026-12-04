@@ -259,6 +259,81 @@ describe("runWeeklyAudit deduplication and retries", () => {
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it("preserves partial results on timeout so evaluateProviderResult credits matched layers instead of discarding result", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "ct-weekly-timeout-"));
+    try {
+      const { mkdirSync } = await import("node:fs");
+      const providersDir = join(tmp, "providers");
+      mkdirSync(providersDir, { recursive: true });
+      writeFileSync(
+        join(providersDir, "cloudflare.json"),
+        JSON.stringify({
+          id: "cloudflare",
+          name: "Cloudflare",
+          verification_domains: ["slow.dev"],
+          dns: { patterns: ["*.ns.cloudflare.com"] },
+          cdn: { headers: { "CF-Ray": "*" } },
+        }),
+      );
+
+      const scanFn = vi.fn(async (domain: string, opts: { onResult?: (p: unknown) => void }) => {
+        opts.onResult?.({
+          domain,
+          scannedAt: "2026-12-03T15:00:00Z",
+          dns: {
+            nameservers: ["ns1.ns.cloudflare.com"],
+            provider: { name: "Cloudflare", confidence: "high" },
+          },
+        });
+        await new Promise((r) => setTimeout(r, 200));
+        return {};
+      });
+
+      const report = await runWeeklyAudit({
+        providersDir,
+        scope: "providers",
+        concurrency: 1,
+        timeoutMs: 30,
+        retries: 0,
+        scanFn,
+      });
+
+      expect(report.providers).toHaveLength(1);
+      expect(report.providers[0].domains[0].ok).toBe(true);
+      expect(report.providers[0].matchedLayers).toEqual(["dns"]);
+      expect(report.providers[0].timedOutLayers).toEqual(["cdn"]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it("emits a provider_drift finding when a provider fails solely due to timedOutLayers", () => {
+    const report = buildAuditReport({
+      benchmarkResults: [],
+      providerResults: [
+        {
+          id: "fastly",
+          name: "Fastly",
+          website: "https://fastly.com",
+          status: "failing",
+          expectedLayers: ["cdn"],
+          matchedLayers: [],
+          missedLayers: [],
+          timedOutLayers: ["cdn"],
+          newSignals: [],
+          domains: [{ domain: "fastly.com", ok: true, timedOut: true, matchedLayers: [] }],
+        },
+      ],
+      scope: "providers",
+      generatedAt: "2026-12-03T15:00:00Z",
+    });
+
+    expect(report.summary.providers.failing).toBe(1);
+    expect(report.findings).toHaveLength(1);
+    expect(report.findings[0].key).toBe("provider:fastly");
+    expect(report.findings[0].details).toContain("Timed out layers: cdn");
+  });
 });
 
 describe("formatAuditMarkdown and parseArgs", () => {

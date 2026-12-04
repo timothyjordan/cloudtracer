@@ -213,7 +213,10 @@ describe("createLinearClient and executeLinearAuditReport", () => {
                 },
               },
               issueLabels: {
-                nodes: [{ id: "label-triage", name: "triage" }],
+                nodes: [
+                  { id: "label-other-team", name: "triage", team: { id: "team-other" } },
+                  { id: "label-triage", name: "triage", team: null },
+                ],
               },
             },
           }),
