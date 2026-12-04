@@ -166,8 +166,13 @@ export function formatChildIssue({ finding, generatedAt, runUrl = null }) {
     "",
     "1. Reproduce locally with `npm run build && npm run audit:weekly` (or `node dist/cli.js <domain>`).",
     "2. Determine whether this is a scanner regression, a provider definition update in `providers/*.json`, or a legitimate infrastructure change on a benchmark domain in `audit/benchmarks.json`.",
-    "",
   );
+  if (finding.category === "provider_drift") {
+    lines.push(
+      "3. Follow [`prompts/provider-review.md`](https://github.com/timothyjordan/cloudtracer/blob/main/prompts/provider-review.md) to cross-check official provider documentation before editing `providers/*.json`.",
+    );
+  }
+  lines.push("");
 
   return { title, description: lines.join("\n") };
 }
@@ -268,17 +273,20 @@ export function createLinearClient({
     };
   }
 
-  async function listOpenProjectIssues(projectId, maxIssues = 250) {
+  async function listOpenProjectIssues(projectId) {
     const issues = [];
     let after = null;
-    while (issues.length < maxIssues) {
+    while (true) {
       const data = await graphql(
         `query ListOpenProjectIssues($projectId: String!, $after: String) {
           project(id: $projectId) {
             issues(
-              first: 50
+              first: 100
               after: $after
-              filter: { state: { type: { nin: ["completed", "canceled"] } } }
+              filter: {
+                state: { type: { nin: ["completed", "canceled"] } }
+                description: { contains: "cloudtracer-audit:" }
+              }
             ) {
               pageInfo { hasNextPage endCursor }
               nodes { id identifier title description }
@@ -296,7 +304,7 @@ export function createLinearClient({
       }
       after = page.pageInfo.endCursor;
     }
-    return issues.slice(0, maxIssues);
+    return issues;
   }
 
   async function createIssue(input) {

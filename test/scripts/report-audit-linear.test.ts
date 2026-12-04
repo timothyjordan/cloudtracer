@@ -406,6 +406,66 @@ describe("createLinearClient and executeLinearAuditReport", () => {
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
+  it("filters open project issues by cloudtracer-audit marker and paginates until hasNextPage is false", async () => {
+    const queries: string[] = [];
+    let pageCalls = 0;
+    const client = createLinearClient({
+      apiKey: "lin_api_test",
+      fetchFn: vi.fn(async (_url: string, init: { body: string }) => {
+        const { query, variables } = JSON.parse(init.body);
+        queries.push(query);
+        pageCalls++;
+        if (pageCalls === 1) {
+          expect(variables.after).toBeNull();
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: {
+                project: {
+                  issues: {
+                    pageInfo: { hasNextPage: true, endCursor: "cursor-1" },
+                    nodes: Array.from({ length: 150 }, (_, i) => ({
+                      id: `id-${i}`,
+                      identifier: `TJ-${i}`,
+                      title: `Audit ${i}`,
+                      description: markerFor(`benchmark:site-${i}.com`),
+                    })),
+                  },
+                },
+              },
+            }),
+          };
+        }
+        expect(variables.after).toBe("cursor-1");
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: {
+              project: {
+                issues: {
+                  pageInfo: { hasNextPage: false, endCursor: null },
+                  nodes: Array.from({ length: 150 }, (_, i) => ({
+                    id: `id-${150 + i}`,
+                    identifier: `TJ-${150 + i}`,
+                    title: `Audit ${150 + i}`,
+                    description: markerFor(`benchmark:site-${150 + i}.com`),
+                  })),
+                },
+              },
+            },
+          }),
+        };
+      }),
+    });
+
+    const issues = await client.listOpenProjectIssues("proj-1");
+    expect(queries[0]).toContain('description: { contains: "cloudtracer-audit:" }');
+    expect(issues).toHaveLength(300);
+    expect(issues[299].description).toContain("benchmark:site-299.com");
+  });
+
   it("parses CLI arguments cleanly", () => {
     const opts = parseArgs([
       "--report",

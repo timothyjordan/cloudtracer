@@ -1,6 +1,6 @@
 # Provider Freshness Review Prompt
 
-Use this playbook when reviewing a `provider-drift` GitHub issue or triaging output from `scripts/verify-providers.mjs`.
+Use this playbook when reviewing a `[Weekly Audit] Provider drift` Linear issue (in project `CloudTracer`, labeled `triage`) or triaging output from `scripts/weekly-audit.mjs` / `scripts/verify-providers.mjs`.
 
 ## Goal
 
@@ -8,11 +8,15 @@ Determine whether a flagged provider (`degraded` or `failing`) represents real i
 
 ## Steps
 
-1. **Inspect the drift report:** Read the `provider-drift` issue (or `drift-report.json`) to see which layers matched, which layers missed, and any `newSignals` (such as an unrecorded ASN).
+1. **Inspect the audit report:** Read the `[Weekly Audit] Provider drift` Linear child issue (and, if needed, the `audit-report.json` / `audit-report.md` artifact attached to the linked GitHub Actions run) to see which layers matched, which layers missed, and any `newSignals` (such as an unrecorded ASN).
 2. **Re-verify live:** Run the harness locally against the single provider:
    ```bash
    npm run build
    node scripts/verify-providers.mjs --provider <slug> --json
+   ```
+   You can also run the weekly audit scoped to that provider:
+   ```bash
+   npm run audit:weekly -- --scope providers --provider <slug> --json
    ```
    Also run `node dist/cli.js <verification_domain> --format json` to inspect raw headers, CNAMEs, nameservers, MX records, and ASNs.
 3. **Cross-check official documentation:** Verify any new IP range, ASN, nameserver pattern, CNAME, or HTTP header against the provider's official documentation (published IP ranges, BGP/ASN docs, or header reference) before editing `providers/<slug>.json`.
@@ -25,6 +29,6 @@ Determine whether a flagged provider (`degraded` or `failing`) represents real i
      npm run typecheck
      npm run test:unit
      ```
-     Open a **draft PR** on branch `provider-drift/<slug>` referencing the `provider-drift` issue and attaching the verification output.
+     Open a **draft PR** on branch `provider-drift/<slug>` referencing the Linear issue ID and attaching the verification output.
    - **Stale verification domain only:** If the provider's signals are still accurate and only the chosen `verification_domains` site moved away from that provider, update `verification_domains` in `providers/<slug>.json` to a current public domain and open a draft PR.
-   - **Ambiguous change, transient outage, or signal removal:** Leave a clear comment on the `provider-drift` issue with your findings and do not remove existing signals without maintainer confirmation.
+   - **Ambiguous change, transient outage, or signal removal:** Leave a clear comment on the Linear issue with your findings and do not remove existing signals without maintainer confirmation.
