@@ -6,5 +6,8 @@
     "patterns": [
       "ns-cloud-*.googledomains.com"
     ]
-  }
+  },
+  "verification_domains": [
+    "cloud.google.com"
+  ]
 }

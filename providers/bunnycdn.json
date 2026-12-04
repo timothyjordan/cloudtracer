@@ -12,5 +12,8 @@
       "*.b-cdn.net"
     ],
     "is_cdn_edge": true
-  }
+  },
+  "verification_domains": [
+    "bunny.net"
+  ]
 }

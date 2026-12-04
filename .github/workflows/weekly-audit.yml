@@ -1,0 +1,93 @@
+name: Weekly Audit
+
+on:
+  schedule:
+    # Weekly on Mondays at 07:00 PST (15:00 UTC; 08:00 PDT during daylight saving).
+    - cron: '0 15 * * 1'
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Audit scope (all, benchmarks, or providers)
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - benchmarks
+          - providers
+      provider:
+        description: Optional provider slug filter (only applies when scope includes providers)
+        required: false
+        type: string
+      max_items:
+        description: Maximum new Linear child issues to create in this run
+        required: false
+        default: '15'
+        type: string
+      dry_run:
+        description: Print planned Linear issues without creating them
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate providers and build scanner
+        run: |
+          npm run providers:validate
+          npm run build
+
+      - name: Run unified weekly audit
+        env:
+          AUDIT_SCOPE: ${{ inputs.scope || 'all' }}
+          PROVIDER_FILTER: ${{ inputs.provider || '' }}
+        run: |
+          ARGS=(--scope "$AUDIT_SCOPE" --out audit-report.json --markdown-out audit-report.md --concurrency 4 --timeout 15000 --retries 1)
+          if [[ -n "$PROVIDER_FILTER" ]]; then
+            ARGS+=(--provider "$PROVIDER_FILTER")
+          fi
+          node scripts/weekly-audit.mjs "${ARGS[@]}"
+          cat audit-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload audit report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-audit-report
+          path: |
+            audit-report.json
+            audit-report.md
+          retention-days: 14
+
+      - name: Report findings to Linear
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          MAX_ITEMS: ${{ inputs.max_items || '15' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ARGS=(--report audit-report.json --project CloudTracer --state Todo --label triage --max-items "$MAX_ITEMS" --run-url "$RUN_URL")
+          if [[ "$DRY_RUN" == "true" ]]; then
+            ARGS+=(--dry-run)
+          fi
+          node scripts/report-audit-linear.mjs "${ARGS[@]}"

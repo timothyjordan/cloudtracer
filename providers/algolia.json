@@ -8,5 +8,8 @@
       "instantsearch"
     ],
     "category": "search"
-  }
+  },
+  "verification_domains": [
+    "algolia.com"
+  ]
 }

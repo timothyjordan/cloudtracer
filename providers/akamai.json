@@ -14,5 +14,8 @@
       "*.edgekey.net"
     ],
     "is_cdn_edge": true
-  }
+  },
+  "verification_domains": [
+    "akamai.com"
+  ]
 }

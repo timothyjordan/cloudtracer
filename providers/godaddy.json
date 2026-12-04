@@ -6,5 +6,8 @@
     "patterns": [
       "*.domaincontrol.com"
     ]
-  }
+  },
+  "verification_domains": [
+    "godaddy.com"
+  ]
 }

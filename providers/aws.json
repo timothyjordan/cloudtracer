@@ -6,5 +6,8 @@
       16509,
       14618
     ]
-  }
+  },
+  "verification_domains": [
+    "aws.amazon.com"
+  ]
 }

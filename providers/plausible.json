@@ -6,5 +6,8 @@
       "plausible.io"
     ],
     "category": "analytics"
-  }
+  },
+  "verification_domains": [
+    "plausible.io"
+  ]
 }

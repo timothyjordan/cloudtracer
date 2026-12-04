@@ -7,5 +7,8 @@
       "*.protonmail.ch",
       "*.proton.me"
     ]
-  }
+  },
+  "verification_domains": [
+    "proton.me"
+  ]
 }

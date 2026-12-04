@@ -261,8 +261,25 @@ describe("verify-providers harness", () => {
       runVerification({ providerFilter: "nope", scanFn: async () => ({}) }),
     ).rejects.toThrow('Unknown provider slug "nope"');
 
-    await expect(
-      runVerification({ providerFilter: "ns1", scanFn: async () => ({}) }),
-    ).rejects.toThrow('Provider "ns1" has no verification_domains configured');
+    const tmp = mkdtempSync(join(tmpdir(), "ct-verify-unconfigured-"));
+    try {
+      writeFileSync(
+        join(tmp, "unconfigured.json"),
+        JSON.stringify({
+          id: "unconfigured",
+          name: "Unconfigured DNS",
+          dns: { patterns: ["*.example-dns.net"] },
+        }),
+      );
+      await expect(
+        runVerification({
+          providersDir: tmp,
+          providerFilter: "unconfigured",
+          scanFn: async () => ({}),
+        }),
+      ).rejects.toThrow('Provider "unconfigured" has no verification_domains configured');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });

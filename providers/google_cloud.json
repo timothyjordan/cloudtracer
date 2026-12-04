@@ -6,5 +6,8 @@
       15169,
       396982
     ]
-  }
+  },
+  "verification_domains": [
+    "cloud.google.com"
+  ]
 }

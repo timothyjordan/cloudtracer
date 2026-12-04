@@ -12,5 +12,8 @@
       "*.cloudfront.net"
     ],
     "is_cdn_edge": true
-  }
+  },
+  "verification_domains": [
+    "aws.amazon.com"
+  ]
 }

@@ -11,5 +11,8 @@
     "asns": [
       14061
     ]
-  }
+  },
+  "verification_domains": [
+    "digitalocean.com"
+  ]
 }

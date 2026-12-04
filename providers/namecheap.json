@@ -6,5 +6,8 @@
     "patterns": [
       "*.registrar-servers.com"
     ]
-  }
+  },
+  "verification_domains": [
+    "namecheap.com"
+  ]
 }

@@ -14,5 +14,8 @@
     "asns": [
       8075
     ]
-  }
+  },
+  "verification_domains": [
+    "azure.microsoft.com"
+  ]
 }
