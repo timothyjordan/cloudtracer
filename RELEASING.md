@@ -57,7 +57,7 @@ npm publish cannot be taken back, so the extra 30 seconds is worth it.
 > exists, the publish step fails with a 404 that does not obviously mean
 > "unauthenticated". Nobody can do this step from CI.
 
-The publish job runs on **Node 24**, not the Node 20 the rest of the repo
+The publish job runs on **Node 24**, not the Node 22 the rest of the repo
 targets. Trusted Publishing needs npm 11.5.1 or newer, and npm documents a Node
 22.14 floor of its own. Node 24 ships npm 11.19.1, so both are satisfied with
 nothing to install.
@@ -69,8 +69,8 @@ unpinned `npm@latest`, npm 12 had dropped Node 20, and the step died with
 moving part rather than pinning it.
 
 One tradeoff worth knowing: the pre-publish gate therefore runs on Node 24,
-while per-PR CI runs on Node 20 (the `engines` floor). The extension job stays
-on Node 20, so the zip is still built on the floor.
+while per-PR CI runs on Node 22 (the `engines` floor). The extension job stays
+on Node 22, so the zip is still built on the floor.
 
 ## B. The Chrome extension
 

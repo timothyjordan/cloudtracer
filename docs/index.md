@@ -19,7 +19,7 @@ Audit your own stack, vet a vendor, or understand a competitor's infrastructure.
   ```sh
   npx skills add timothyjordan/cloudtracer
   ```
-- **CLI (Node.js 20+):**
+- **CLI (Node.js 22+):**
   ```sh
   npx cloudtracer example.com
   ```
