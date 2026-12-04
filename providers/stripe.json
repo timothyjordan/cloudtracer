@@ -2,7 +2,7 @@
   "id": "stripe",
   "name": "Stripe",
   "verification_domains": [
-    "stripe.com"
+    "dashboard.stripe.com"
   ],
   "thirdparty": {
     "scripts": [
