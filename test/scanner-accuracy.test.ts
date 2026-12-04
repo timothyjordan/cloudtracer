@@ -18,10 +18,14 @@ vi.mock("../src/scanners/thirdparty.js", () => ({
 
 import { fetchHeaders } from "../src/utils/http.js";
 
+const mockFetch = vi.fn().mockRejectedValue(new Error("offline in unit test"));
+vi.stubGlobal("fetch", mockFetch);
+
 describe("detection accuracy cross-referencing", () => {
   beforeEach(() => {
     vi.mocked(fetchHeaders).mockReset();
     vi.mocked(fetchHeaders).mockResolvedValue({});
+    mockFetch.mockClear();
   });
 
   it("keeps NS1 DNS as NS1 when Netlify is not present", async () => {
