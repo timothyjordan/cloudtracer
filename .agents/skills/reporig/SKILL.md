@@ -79,7 +79,7 @@ Present the curated spine and craft/verification catalog using smart defaults fr
   2. `mattpocock/skills`: Design grilling (`grill-me`, `grill-with-docs`), `/to-spec`, vertical-slice `/to-tickets`, TDD `/implement`, and `/code-review`.
   3. `addyosmani/agent-skills`: Define, plan, incremental build, verification, security and performance review, and ship gates.
   4. `EveryInc/compound-engineering-plugin`: Brainstorm, plan, work, review, and institutional knowledge compounding in `docs/solutions/`.
-  5. `garrytan/gstack` (**Callout: filtered to the portable Markdown-only subset**; excludes Bun and compiled browser-binary skills `browse`, `qa`, `setup`, and `ship`): Founder scope review (`office-hours`, `plan-ceo-review`), `plan-eng-review`, `review`, `cso`, and `retro`.
+  5. `garrytan/gstack` (**Callout: filtered to the portable Markdown-only subset**; excludes Bun and compiled browser-binary skills `browse`, `qa`, `setup`, and `ship`): Founder scope review (`office-hours`, `plan-ceo-review`), `plan-eng-review`, `review`, and `retro`.
   6. Custom GitHub `<owner>/<repo>` or git URL write-in (`kind: "spine"`).
 - **Multi-spine conflict resolution (REQUIRED whenever 2 or more `spine` packs are selected):** Compute which lifecycle stages have 2 or more selected spines with active checked skills (honoring `selectedSkills` cherry-picks via `computeSpineStageConflicts`). Prompt the user to choose the stage owner for every conflicting stage (defaulting to `obra/superpowers` where present), auto-assign uncontested stages to the sole spine with checked skills in that stage, and record all 4 keys in `skills.spinePrecedence`:
   1. `discoverySpec`: Discovery and Spec Authoring
@@ -126,7 +126,7 @@ Present the curated spine and craft/verification catalog using smart defaults fr
 
 ### Stage 3: SDLC Providers
 
-`/reporig` configures every repository universally across coding harnesses (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and `.claude/skills -> ../.agents/skills`), so do not ask the user which coding agent they use. Confirm the 4 provider slots (every slot supports `custom` write-ins; when `brownfield.hasFootprint` is `true`, highlight issue trackers or spec paths already evidenced by existing repo instruction files):
+`/reporig` configures every repository universally across coding harnesses (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/*`, and `.claude/skills -> ../.agents/skills`), so do not ask the user which coding agent they use. Root `CLAUDE.md` (`@AGENTS.md`) stays enabled by default (`"claudeBridge": true`) to protect older Claude Code versions (`< v2.1.277`), first-run ephemeral CI containers, and personal `CLAUDE.local.md` users; if a user explicitly wants an `AGENTS.md`-only root on Claude Code `v2.1.277+` (for example, to allow native on-demand loading of nested `<subdir>/AGENTS.md` files), set `"claudeBridge": false` in `.agents/reporig.json` (`.claude/skills` remains linked regardless). Confirm the 4 provider slots (every slot supports `custom` write-ins; when `brownfield.hasFootprint` is `true`, highlight issue trackers or spec paths already evidenced by existing repo instruction files):
 
 1. **Source Control (`providers.source`):** `github`, `gitlab`, `bitbucket`, `git-only`, or `custom` (`customName`, `notes`). Auto-default from `gitRemoteHost`.
 2. **Issue Tracker (`providers.issues`):** `linear` (ask optional `projectHint` team/project name), `github-issues`, `jira`, `local-markdown`, `none`, or `custom`.
@@ -182,17 +182,20 @@ Present the curated spine and craft/verification catalog using smart defaults fr
 
 ## Update Mode (`mode === "update"`)
 
-1. **Step 1 (Check upstream updates and sync self-vendored `reporig` first when outdated):**
+1. **Step 1 (Check upstream updates and self-update vendored `reporig` first when outdated):**
    1. Run upstream update inspection:
       ```bash
       node <skill-dir>/scripts/cli.mjs check-updates --cwd <repo>
       ```
       (Pass `--self-url <url|none>` only when directed to check a custom self-repo remote or skip remote self-checks.)
-   2. If `updates` contains `source === "timothyjordan/reporig"` with `hasUpdate: true`, inform the user (`currentSha` -> `remoteSha`) and ask to refresh `.agents/skills/reporig` first:
-      ```bash
-      node <skill-dir>/scripts/cli.mjs update-skills --cwd <repo> --packs timothyjordan/reporig
-      ```
-      When updated, set `<skill-dir>` to `<repo>/.agents/skills/reporig` for the rest of the run so `check-upgrades`, `validate`, and `apply` use the newly fetched rules.
+   2. If `updates` contains `source === "timothyjordan/reporig"` with `hasUpdate: true` (and the run is not a read-only update check):
+      1. Refresh `.agents/skills/reporig` (and `.agents/skills/reporig-audit`) first before evaluating upgrades or updating other packs, and report the updated SHA (`currentSha` -> `remoteSha`) to the user:
+         ```bash
+         node <skill-dir>/scripts/cli.mjs update-skills --cwd <repo> --packs timothyjordan/reporig
+         ```
+         If the self-update fails because the remote is unreachable, report the error and ask whether to retry or continue with the currently installed version.
+      2. Immediately set `<skill-dir>` to `<repo>/.agents/skills/reporig` and re-read `<repo>/.agents/skills/reporig/SKILL.md` so both the Update Mode playbook instructions and `cli.mjs` (`check-upgrades`, `draft-upgrades`, `validate`, `apply`, and remaining pack updates) run at the latest version.
+      3. Continue the update flow from **Step 2** using the newly loaded `SKILL.md` and updated `<skill-dir>` (do not re-run the Step 1 self-update).
 2. **Step 2 (Evaluate `reporig` improvements, deprecations, and new options):**
    1. Run upgrade check:
       ```bash
@@ -231,10 +234,6 @@ Present the curated spine and craft/verification catalog using smart defaults fr
          node <skill-dir>/scripts/cli.mjs ack-upgrades --cwd <repo>
          ```
          This saves vetoed IDs in `.agents/reporig.json` without mutating `AGENTS.md` or `.agents/references/*`.
-         ```bash
-         node <skill-dir>/scripts/cli.mjs ack-upgrades --cwd <repo>
-         ```
-         This saves vetoed IDs in `.agents/reporig.json` without mutating `AGENTS.md` or `.agents/references/*`.
 4. **Step 4 (Remaining upstream skill pack updates):**
    1. Using the `check-updates` report (or re-running `node <skill-dir>/scripts/cli.mjs check-updates --cwd <repo>` if `skills.packs` changed in Step 3), present remaining packs with `hasUpdate: true`, plus `harnessNotes` and `externalLockCheck` when non-null.
    2. Ask which outdated packs to update and run:
@@ -247,10 +246,11 @@ Present the curated spine and craft/verification catalog using smart defaults fr
 
 Start from `node <skill-dir>/scripts/cli.mjs preset --id <preset-id> --cwd <repo>` and adapt fields to match this schema:
 
+<!-- x-release-please-start-version -->
 ```json
 {
   "schemaVersion": 1,
-  "reporigVersion": "0.1.2",
+  "reporigVersion": "0.1.3",
   "evaluatedUpgrades": [],
   "project": {
     "name": "orbital-api",
@@ -300,6 +300,7 @@ Start from `node <skill-dir>/scripts/cli.mjs preset --id <preset-id> --cwd <repo
   }
 }
 ```
+<!-- x-release-please-end -->
 
 When 2 or more `kind: "spine"` packs are in `skills.packs`, `skills.spinePrecedence` is required and must assign every stage to one selected spine `source` (and any pack may optionally set `selectedSkills` to cherry-pick a non-empty subset of skill directory slugs):
 
@@ -331,7 +332,7 @@ When 2 or more `kind: "spine"` packs are in `skills.packs`, `skills.spinePrecede
 | "This brownfield repo already has `AGENTS.md`, `CLAUDE.md`, and `.agents/skills/*`, so I will hand-edit `AGENTS.md` or write `.agents/references/*.md` directly before `apply`." | Manual edits bypass `--dry-run` previews, pointer checks, line budgets, case normalization, and failure rollback. Write reconciled prose to scratch files outside `<repo>` and pass `--non-managed-header`, `--write-reference`, `--write-scoped-agents`, `--replace-claude-md`, `--adopt-skills`, `--migrate-claude-skills`, `--prune-skills`, and `--remove-legacy-files` to `cli.mjs apply`. |
 | "I will hand-edit `~/.config/reporig/profiles.json` or offer to save a profile without checking `profiles match`." | Hand-diffing profiles leaks repo-specific fields and nags users when an identical profile already exists. Always use `node <skill-dir>/scripts/cli.mjs profiles list|draft|match|save|delete` and only offer to save when `matched` is `false`. |
 | "I will skip running `check-upgrades` on Update Mode." | Skipping `check-upgrades` leaves repositories on obsolete settings, misses new workflow capabilities, and fails to record evaluated advisories. Always run `node <skill-dir>/scripts/cli.mjs check-upgrades --cwd <repo>`. |
-| "I will run `check-upgrades` before refreshing outdated self-vendored `reporig`." | Running `check-upgrades` using stale local rules misses newly added upstream advisories. Always check updates and refresh `timothyjordan/reporig` first when outdated so `<skill-dir>` runs the latest upgrade rules. |
+| "I will run `check-upgrades` before refreshing outdated self-vendored `reporig`, or skip re-reading `SKILL.md` after updating it." | Running `check-upgrades` or following stale playbook steps misses newly added upstream advisories and workflow changes. Always refresh `timothyjordan/reporig` first when outdated, re-read `<repo>/.agents/skills/reporig/SKILL.md`, and run Steps 2 onward with the updated `<skill-dir>`. |
 
 ## Red Flags: Stop and Run `cli.mjs`
 

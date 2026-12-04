@@ -17,6 +17,7 @@
 
 ## Context map
 
+- **Repo workflow clauses:** Broad approvals ("continue", "keep going", "merge and proceed", "start the next one") do not waive pre-merge user testing sign-off. Read `.agents/references/workflow.md` for full PR, roborev, merge sign-off, Linear issue, and Playwright rules.
 - **Specs and plans:** Read and write approved specs and implementation plans in `docs/superpowers/specs/` and `docs/superpowers/plans/`.
 - **Scoped rules (docs):** `docs/AGENTS.md`
 - **Index:** `docs/index.md`
@@ -44,7 +45,7 @@
 
 6. **Commit and push cadence:** Commit atomically after each completed plan task; push the feature branch once all planned tasks and local checks pass.
 
-7. **PR and merge gate:** Push the branch, provide step-by-step local test instructions (starting the dev server when applicable), and wait for explicit human sign-off on that test run before opening a PR via GitHub MCP or `gh pr create`; never merge without explicit user approval. Confirm GitHub Actions checks pass.
+7. **PR and merge gate:** Once local checks pass and the branch is pushed, open a PR via GitHub MCP or `gh pr create` with step-by-step verification instructions, wait for roborev review, fix any findings until roborev turns green, and then stop for user testing before merging. Never merge without explicit user approval. Confirm GitHub Actions checks pass.
 
 8. **Issue tracking:** Track all work in Linear (project: `CloudTracer`) through `Todo` -> `In Progress` -> `In Review` -> `Done`. Reference exact issue IDs in commits and PRs only when directly addressed.
 
@@ -56,7 +57,6 @@
   2. Edit applied database migrations or public API contracts.
   3. Modify CI/CD workflows or deployment configurations.
   4. Modify any sibling or external repository.
-  5. Open a pull request only after explicit human sign-off on local verification.
 - **Never (hard stops):**
   1. Commit, print, or expose `.env` files, API keys, tokens, or secrets.
   2. Hand-edit lockfiles or generated directories instead of running the package manager or generator.
