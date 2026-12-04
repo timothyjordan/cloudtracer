@@ -1,0 +1,13 @@
+{
+  "id": "porkbun",
+  "name": "Porkbun",
+  "website": "https://porkbun.com",
+  "verification_domains": [
+    "porkbun.design"
+  ],
+  "dns": {
+    "patterns": [
+      "*.ns.porkbun.com"
+    ]
+  }
+}

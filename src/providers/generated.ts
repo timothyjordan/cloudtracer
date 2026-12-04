@@ -179,6 +179,13 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
       "*.ovh.ca",
       "*.anycast.me"
     ]
+  },
+  {
+    "id": "porkbun",
+    "name": "Porkbun",
+    "patterns": [
+      "*.ns.porkbun.com"
+    ]
   }
 ];
 
@@ -653,6 +660,13 @@ export const EMAIL_PROVIDERS: readonly EmailProviderEntry[] = [
     "name": "Rackspace Email",
     "mx_patterns": [
       "*.emailsrvr.com"
+    ]
+  },
+  {
+    "id": "migadu",
+    "name": "Migadu",
+    "mx_patterns": [
+      "*.migadu.com"
     ]
   }
 ];

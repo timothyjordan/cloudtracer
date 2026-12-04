@@ -1,0 +1,13 @@
+{
+  "id": "migadu",
+  "name": "Migadu",
+  "website": "https://migadu.com",
+  "verification_domains": [
+    "migadu.com"
+  ],
+  "email": {
+    "mx_patterns": [
+      "*.migadu.com"
+    ]
+  }
+}

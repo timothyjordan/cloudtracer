@@ -50,6 +50,12 @@ describe("matchDnsProvider", () => {
     expect(matchDnsProvider(["dns10.ovh.ca"])?.name).toBe("OVH");
   });
 
+  it("should detect Porkbun DNS nameservers", () => {
+    expect(
+      matchDnsProvider(["curitiba.ns.porkbun.com", "fortaleza.ns.porkbun.com"])?.name,
+    ).toBe("Porkbun");
+  });
+
   it("should return undefined for unknown nameservers", () => {
     const result = matchDnsProvider(["ns1.unknownprovider.xyz"]);
     expect(result).toBeUndefined();
@@ -250,6 +256,11 @@ describe("matchEmailProvider", () => {
     ]);
     expect(result).toBeDefined();
     expect(result!.name).toBe("Google Workspace");
+  });
+
+  it("should detect Migadu", () => {
+    expect(matchEmailProvider(["aspmx1.migadu.com", "aspmx2.migadu.com"])?.name).toBe("Migadu");
+    expect(matchEmailProvider(["mx.migadu.com"])?.name).toBe("Migadu");
   });
 
   it("should return undefined for unknown MX", () => {
