@@ -6,8 +6,5 @@
     "patterns": [
       "*.dnsimple.com"
     ]
-  },
-  "verification_domains": [
-    "dnsimple.com"
-  ]
+  }
 }

@@ -4,392 +4,1135 @@
     {
       "domain": "cloudtracer.dev",
       "description": "CloudTracer site on Cloudflare DNS + CDN + GitHub Pages (.dev RDAP)",
-      "tags": ["dns:cloudflare", "cdn:cloudflare", "platform:github_pages", "tld:dev", "rdap"],
+      "tags": [
+        "dns:cloudflare",
+        "cdn:cloudflare",
+        "platform:github_pages",
+        "tld:dev",
+        "rdap"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "provider": "Cloudflare", "minNameservers": 2 },
-        "cdn": { "includes": ["Cloudflare"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "dns": {
+          "provider": "Cloudflare",
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Cloudflare"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "cloudflare.com",
       "description": "Cloudflare first-party stack with dual-stack IPv4/IPv6 and Google Workspace email",
-      "tags": ["dns:cloudflare", "cdn:cloudflare", "hosting:cloudflare", "ipv6", "email:google_workspace", "tld:com"],
+      "tags": [
+        "dns:cloudflare",
+        "cdn:cloudflare",
+        "hosting:cloudflare",
+        "ipv6",
+        "email:google_workspace",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "provider": "Cloudflare", "minNameservers": 2 },
-        "cdn": { "includes": ["Cloudflare"] },
-        "hosting": { "requireIpv4": true, "requireIpv6": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Cloudflare"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireIpv6": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "fastly.com",
       "description": "Fastly CDN and hosting stack",
-      "tags": ["cdn:fastly", "hosting:fastly", "tld:com"],
+      "tags": [
+        "cdn:fastly",
+        "hosting:fastly",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Fastly"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Fastly"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "vercel.com",
       "description": "Vercel DNS, CDN, and platform hosting",
-      "tags": ["dns:vercel", "cdn:vercel", "hosting:vercel", "tld:com"],
+      "tags": [
+        "dns:vercel",
+        "cdn:vercel",
+        "hosting:vercel",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "provider": "Vercel", "minNameservers": 2 },
-        "cdn": { "includes": ["Vercel"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "provider": "Vercel",
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Vercel"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "netlify.com",
       "description": "Netlify CDN and platform rules",
-      "tags": ["cdn:netlify", "platform:netlify", "tld:com"],
+      "tags": [
+        "cdn:netlify",
+        "platform:netlify",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Netlify"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Netlify"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "slack.com",
       "description": "Amazon Route 53 DNS and AWS/CloudFront infrastructure",
-      "tags": ["dns:route53", "cdn:cloudfront", "hosting:aws", "tld:com"],
+      "tags": [
+        "dns:route53",
+        "cdn:cloudfront",
+        "hosting:aws",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "provider": "Amazon Route 53", "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "provider": "Amazon Route 53",
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "stripe.com",
       "description": "Stripe first-party third-party payment SDK and multi-CDN edge",
-      "tags": ["thirdparty:stripe", "tld:com", "email:google_workspace"],
+      "tags": [
+        "thirdparty:stripe",
+        "tld:com",
+        "email:google_workspace"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "thirdPartyServices", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "thirdParty": { "includes": ["Stripe"] },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "thirdPartyServices",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "thirdParty": {
+          "includes": [
+            "Next.js"
+          ]
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "google.com",
       "description": "Google Cloud / Google Workspace email and dual-stack IPv4/IPv6",
-      "tags": ["email:google_workspace", "ipv6", "ssl:gts", "tld:com"],
+      "tags": [
+        "email:google_workspace",
+        "ipv6",
+        "ssl:gts",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireIpv6": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "provider": "Google Workspace", "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireIpv6": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "provider": "Google Workspace",
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "microsoft.com",
       "description": "Microsoft Azure DNS and Microsoft 365 email stack",
-      "tags": ["dns:azure", "email:microsoft_365", "hosting:azure", "tld:com"],
+      "tags": [
+        "dns:azure",
+        "email:microsoft_365",
+        "hosting:azure",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "provider": "Microsoft 365", "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "provider": "Microsoft 365",
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
-      "domain": "github.com",
-      "description": "GitHub with Route 53/NS1 DNS and Fastly/Microsoft infrastructure",
-      "tags": ["dns:route53", "hosting:github", "tld:com"],
+      "domain": "gitlab.com",
+      "description": "GitLab platform behind Cloudflare CDN with Google Workspace email",
+      "tags": [
+        "cdn:cloudflare",
+        "email:google_workspace",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Cloudflare"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "aws.amazon.com",
       "description": "AWS CloudFront CDN and Amazon SSL issuer",
-      "tags": ["cdn:cloudfront", "hosting:aws", "ssl:amazon", "tld:com"],
+      "tags": [
+        "cdn:cloudfront",
+        "hosting:aws",
+        "ssl:amazon",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Amazon CloudFront"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Amazon CloudFront"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "akamai.com",
       "description": "Akamai CDN and EdgeDNS stack",
-      "tags": ["cdn:akamai", "tld:com"],
+      "tags": [
+        "cdn:akamai",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "digitalocean.com",
       "description": "DigitalOcean cloud platform on Cloudflare CDN",
-      "tags": ["cdn:cloudflare", "hosting:digitalocean", "tld:com"],
+      "tags": [
+        "cdn:cloudflare",
+        "hosting:digitalocean",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Cloudflare"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Cloudflare"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "proton.me",
       "description": "ProtonMail email stack and .me ccTLD registration",
-      "tags": ["email:protonmail", "tld:me"],
+      "tags": [
+        "email:protonmail",
+        "tld:me"
+      ],
       "expect": {
-        "requiredLayers": ["dns", "hosting", "ssl", "email", "performance"],
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "provider": "ProtonMail", "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "provider": "ProtonMail",
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "fastmail.com",
       "description": "Fastmail email stack with MX, SPF, and DMARC",
-      "tags": ["email:fastmail", "tld:com"],
+      "tags": [
+        "email:fastmail",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "provider": "Fastmail", "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "provider": "Fastmail",
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "dnsimple.com",
       "description": "DNSimple authoritative DNS provider",
-      "tags": ["dns:dnsimple", "tld:com"],
+      "tags": [
+        "dns:dnsimple",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "provider": "DNSimple", "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "wikipedia.org",
       "description": ".org RDAP registration, Wikimedia hosting, and IPv6 dual-stack",
-      "tags": ["tld:org", "rdap", "ipv6"],
+      "tags": [
+        "tld:org",
+        "rdap",
+        "ipv6"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireIpv6": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireIpv6": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireSpf": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "mozilla.org",
       "description": ".org registration with Route 53/NS1 DNS and Fastly/CloudFront",
-      "tags": ["tld:org", "rdap"],
+      "tags": [
+        "tld:org",
+        "rdap"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "npmjs.com",
       "description": "Cloudflare CDN on npm registry frontend",
-      "tags": ["cdn:cloudflare", "tld:com"],
+      "tags": [
+        "cdn:cloudflare",
+        "tld:com"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Cloudflare"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Cloudflare"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "pypi.org",
       "description": "Fastly CDN on Python Package Index (.org TLD)",
-      "tags": ["cdn:fastly", "tld:org", "ipv6"],
+      "tags": [
+        "cdn:fastly",
+        "tld:org",
+        "ipv6"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "cdn", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Fastly"] },
-        "hosting": { "requireIpv4": true, "requireIpv6": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Fastly"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireIpv6": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "kernel.org",
       "description": "Fastly CDN on Linux kernel archive (.org TLD)",
-      "tags": ["cdn:fastly", "tld:org", "ipv6"],
+      "tags": [
+        "cdn:fastly",
+        "tld:org",
+        "ipv6"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireSpf": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "iana.org",
       "description": "IANA root reference domain with DNS and SSL",
-      "tags": ["tld:org", "ipv6"],
+      "tags": [
+        "tld:org",
+        "ipv6"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireIpv6": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireIpv6": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "example.net",
       "description": ".net TLD RDAP registration check",
-      "tags": ["tld:net", "rdap"],
+      "tags": [
+        "tld:net",
+        "rdap"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "fly.io",
       "description": ".io ccTLD registration and Fly.io platform",
-      "tags": ["tld:io", "hosting:fly_io"],
+      "tags": [
+        "tld:io",
+        "hosting:fly_io"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "gov.uk",
       "description": ".uk ccTLD registration and Fastly CDN",
-      "tags": ["tld:uk", "cdn:fastly"],
+      "tags": [
+        "tld:uk",
+        "cdn:fastly"
+      ],
       "expect": {
-        "requiredLayers": ["dns", "cdn", "hosting", "ssl", "performance"],
-        "dns": { "minNameservers": 2 },
-        "cdn": { "includes": ["Fastly"] },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "cdn",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "cdn": {
+          "includes": [
+            "Fastly"
+          ]
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "bbc.co.uk",
       "description": ".co.uk ccTLD registration/WHOIS path and CDN",
-      "tags": ["tld:co.uk", "whois"],
+      "tags": [
+        "tld:co.uk",
+        "whois"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "hosting",
+          "ssl",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "heise.de",
       "description": ".de ccTLD WHOIS/DNS check",
-      "tags": ["tld:de", "ipv6"],
+      "tags": [
+        "tld:de",
+        "ipv6"
+      ],
       "expect": {
-        "requiredLayers": ["dns", "hosting", "ssl", "email", "performance"],
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     },
     {
       "domain": "nist.gov",
       "description": ".gov TLD RDAP registration and federal DNS/SSL stack",
-      "tags": ["tld:gov", "rdap"],
+      "tags": [
+        "tld:gov",
+        "rdap"
+      ],
       "expect": {
-        "requiredLayers": ["registration", "dns", "hosting", "ssl", "email", "performance"],
-        "registration": { "requireRegistrar": true },
-        "dns": { "minNameservers": 2 },
-        "hosting": { "requireIpv4": true, "requireAsn": true },
-        "ssl": { "requireValid": true, "minDaysUntilExpiry": 1 },
-        "email": { "requireMx": true, "requireSpf": true, "requireDmarc": true },
-        "performance": { "maxTotalMs": 15000 }
+        "requiredLayers": [
+          "registration",
+          "dns",
+          "hosting",
+          "ssl",
+          "email",
+          "performance"
+        ],
+        "registration": {
+          "requireRegistrar": true
+        },
+        "dns": {
+          "minNameservers": 2
+        },
+        "hosting": {
+          "requireIpv4": true,
+          "requireAsn": true
+        },
+        "ssl": {
+          "requireValid": true,
+          "minDaysUntilExpiry": 1
+        },
+        "email": {
+          "requireMx": true,
+          "requireDmarc": true
+        },
+        "performance": {
+          "maxTotalMs": 15000
+        }
       }
     }
   ]

@@ -63,7 +63,7 @@ jobs:
           AUDIT_SCOPE: ${{ inputs.scope || 'all' }}
           PROVIDER_FILTER: ${{ inputs.provider || '' }}
         run: |
-          ARGS=(--scope "$AUDIT_SCOPE" --out audit-report.json --markdown-out audit-report.md --concurrency 4 --timeout 15000 --retries 1)
+          ARGS=(--scope "$AUDIT_SCOPE" --out audit-report.json --markdown-out audit-report.md --concurrency 3 --timeout 15000 --retries 1)
           if [[ -n "$PROVIDER_FILTER" ]]; then
             ARGS+=(--provider "$PROVIDER_FILTER")
           fi
