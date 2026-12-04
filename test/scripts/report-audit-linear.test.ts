@@ -141,8 +141,43 @@ describe("formatParentIssue and formatChildIssue", () => {
 
     expect(child.title).toBe("[Weekly Audit] Benchmark failure: fastly.com");
     expect(child.description).toContain(markerFor("benchmark:fastly.com"));
+    expect(child.description).toContain("`cloudtracer-audit:benchmark:fastly.com`");
     expect(child.description).toContain("fastly.com");
     expect(child.description).toContain("```json");
+  });
+
+  it("deduplicates when Linear strips HTML comments and avoids prefix collisions", () => {
+    const plan = planLinearAuditActions({
+      report: makeSampleReport([sampleFindings[1]]),
+      openIssues: [
+        {
+          id: "issue-prefix",
+          identifier: "TJ-3010",
+          title: "Different domain",
+          description: "- **Audit key:** `cloudtracer-audit:benchmark:fastly.com.au`",
+        },
+      ],
+      maxItems: 15,
+    });
+    expect(plan.actions[0].type).toBe("create_child");
+
+    const planMatched = planLinearAuditActions({
+      report: makeSampleReport([sampleFindings[1]]),
+      openIssues: [
+        {
+          id: "issue-stripped",
+          identifier: "TJ-3011",
+          title: "Fastly failure",
+          description: "- **Audit key:** `cloudtracer-audit:benchmark:fastly.com`\n\nNo HTML comment",
+        },
+      ],
+      maxItems: 15,
+    });
+    expect(planMatched.parent).toBe(false);
+    expect(planMatched.actions[0]).toMatchObject({
+      type: "skip_existing",
+      identifier: "TJ-3011",
+    });
   });
 });
 

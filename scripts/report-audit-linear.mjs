@@ -13,6 +13,23 @@ export function markerFor(key) {
   return `<!-- cloudtracer-audit:${key} -->`;
 }
 
+export function auditTagFor(key) {
+  return `cloudtracer-audit:${key}`;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function descriptionMatchesKey(description, key) {
+  if (typeof description !== "string" || description.length === 0) return false;
+  if (description.includes(markerFor(key))) return true;
+  const pattern = new RegExp(
+    `(?:^|[\\s\`("'])${escapeRegExp(auditTagFor(key))}(?=$|[\\s\`>"'),;])`,
+  );
+  return pattern.test(description);
+}
+
 function categoryRank(category) {
   if (category === "systemic_layer") return 0;
   if (category === "benchmark") return 1;
@@ -43,10 +60,8 @@ export function planLinearAuditActions({
   let createdCount = 0;
 
   for (const finding of sorted) {
-    const marker = markerFor(finding.key);
-    const existing = openIssues.find(
-      (issue) =>
-        typeof issue.description === "string" && issue.description.includes(marker),
+    const existing = openIssues.find((issue) =>
+      descriptionMatchesKey(issue.description, finding.key),
     );
     if (existing) {
       actions.push({
@@ -132,6 +147,7 @@ export function formatChildIssue({ finding, generatedAt, runUrl = null }) {
     "",
     finding.summary,
     "",
+    `- **Audit key:** \`${auditTagFor(finding.key)}\``,
     `- **Finding key:** \`${finding.key}\``,
     `- **Category:** \`${finding.category}\``,
     `- **Severity:** **${finding.severity}**`,
