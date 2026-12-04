@@ -6,6 +6,8 @@ import type { RegistrationInfo, SslInfo } from "../types.js";
  * failure rather than throwing, matching the original utils/dns.ts contract.
  */
 export interface DnsResolver {
+  /** True when this resolver already queries Cloudflare DNS-over-HTTPS. */
+  readonly isDoh?: boolean;
   resolveNs(domain: string): Promise<string[]>;
   resolveA(domain: string): Promise<string[]>;
   resolveAaaa(domain: string): Promise<string[]>;

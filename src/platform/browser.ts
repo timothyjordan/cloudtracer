@@ -65,6 +65,7 @@ function parseTxt(data: string): string {
 
 function createDohResolver(): DnsResolver {
   return {
+    isDoh: true,
     async resolveNs(domain) {
       return (await doh(domain, "NS")).map(stripTrailingDot);
     },

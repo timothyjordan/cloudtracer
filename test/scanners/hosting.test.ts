@@ -180,4 +180,55 @@ describe("scanHosting (ASN lookup & fallbacks)", () => {
       ipAddresses: { v4: ["93.184.216.34"], v6: [] },
     });
   });
+
+  it("skips duplicate Cloudflare DoH fallback when platform.dns.isDoh is true", async () => {
+    mockFetch.mockResolvedValueOnce(
+      ripePrefixOverviewResponse(16509, "AMAZON-02 - Amazon.com, Inc."),
+    );
+
+    const result = await scanHosting(
+      "stripe.com",
+      mockPlatform({
+        dns: {
+          isDoh: true,
+          resolveA: vi.fn().mockResolvedValue(["198.137.150.111"]),
+          resolveAaaa: vi.fn().mockResolvedValue([]),
+          resolveTxt: vi.fn().mockResolvedValue([]),
+        },
+      }),
+    );
+
+    expect(result.asn).toEqual({
+      number: 16509,
+      name: "AMAZON-02 - Amazon.com, Inc.",
+    });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(String(mockFetch.mock.calls[0][0])).toBe(
+      "https://stat.ripe.net/data/prefix-overview/data.json?resource=198.137.150.111",
+    );
+  });
+
+  it("skips duplicate DoH ASN name query when platform.dns.isDoh is true", async () => {
+    const resolveTxt = vi.fn(async (name: string) => {
+      if (name === "26.90.65.172.origin.asn.cymru.com") {
+        return ["13335 | 172.65.80.0/20 | US | arin | 2015-02-25"];
+      }
+      return [];
+    });
+
+    const result = await scanHosting(
+      "nist.gov",
+      mockPlatform({
+        dns: {
+          isDoh: true,
+          resolveA: vi.fn().mockResolvedValue(["172.65.90.26"]),
+          resolveAaaa: vi.fn().mockResolvedValue([]),
+          resolveTxt,
+        },
+      }),
+    );
+
+    expect(result.asn).toEqual({ number: 13335, name: "AS13335" });
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
 });

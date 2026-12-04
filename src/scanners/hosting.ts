@@ -57,11 +57,12 @@ async function lookupAsn(
   const originQuery = `${reversed}.origin.asn.cymru.com`;
 
   // Primary path: Team Cymru via platform DNS.
+  const canFallbackToDoh = !platform.dns.isDoh;
   let usedDohFallback = false;
   let records = await safeResolveTxt(originQuery, platform);
 
   // Fallback 1: Team Cymru via Cloudflare DoH when host/CI resolvers are rate-limited.
-  if (records.length === 0) {
+  if (records.length === 0 && canFallbackToDoh) {
     usedDohFallback = true;
     records = await resolveTxtViaDoh(originQuery);
   }
@@ -73,7 +74,7 @@ async function lookupAsn(
       ? await resolveTxtViaDoh(nameQuery)
       : await safeResolveTxt(nameQuery, platform);
 
-    if (!usedDohFallback && nameRecords.length === 0) {
+    if (!usedDohFallback && canFallbackToDoh && nameRecords.length === 0) {
       nameRecords = await resolveTxtViaDoh(nameQuery);
     }
 

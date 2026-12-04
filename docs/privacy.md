@@ -6,7 +6,7 @@ canonical: https://cloudtracer.dev/privacy.html
 
 # CloudTracer Privacy Policy
 
-Last updated: 3 December 2026
+Last updated: 4 December 2026
 
 **The sites you scan and the results you get are not tracked in analytics or
 stored in a user history.** On the CLI, Chrome extension, and agent skill, scans
@@ -47,9 +47,15 @@ Whether a scan runs locally (CLI, Chrome extension, agent skill) or on the web
 scanner Worker, CloudTracer reads public infrastructure records from the sources
 that publish them:
 
-- **Cloudflare DNS over HTTPS** (`cloudflare-dns.com`) for DNS records
-- **RDAP registry services**, with a WHOIS fallback in the CLI, for domain
-  registration data
+- **Cloudflare DNS over HTTPS** (`cloudflare-dns.com`) for DNS records in the
+  extension and web scanner, and as an ASN lookup fallback in the CLI when the
+  system resolver does not return a Team Cymru record
+- **RIPE Stat** (`stat.ripe.net`, operated by RIPE NCC) as an ASN lookup
+  fallback that receives the scanned site's IP address when Team Cymru DNS
+  lookups do not return a record
+- **RDAP registry services** (`rdap.org` and authoritative TLD registries
+  discovered via the **IANA RDAP bootstrap** at `data.iana.org`), with a WHOIS
+  fallback in the CLI, for domain registration data
 - **Certificate Transparency logs** via SSLMate CertSpotter (`api.certspotter.com`)
   with `crt.sh` as a fallback, in the extension and web scanner, for TLS
   certificate details. The CLI reads the live certificate directly instead.
