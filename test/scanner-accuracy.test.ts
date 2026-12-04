@@ -253,6 +253,42 @@ describe("detection accuracy cross-referencing", () => {
     });
   });
 
+  it.each([
+    [
+      "Render",
+      { server: "cloudflare", "cf-ray": "abc-SJC", "x-render-origin-server": "Render" },
+    ],
+    [
+      "Railway",
+      { server: "cloudflare", "cf-ray": "abc-SJC", "x-railway-edge": "ord1" },
+    ],
+    [
+      "Fly.io",
+      { server: "cloudflare", "cf-ray": "abc-SJC", "fly-request-id": "01M91M-ord" },
+    ],
+  ])("classifies %s as the platform behind Cloudflare", async (expectedPlatform, headers) => {
+    vi.mocked(fetchHeaders).mockResolvedValue(headers);
+
+    const platform = mockPlatform({
+      dns: {
+        resolveA: vi.fn().mockResolvedValue(["104.21.54.121"]),
+        resolveTxt: vi.fn().mockImplementation(async (name: string) => {
+          if (name.endsWith(".origin.asn.cymru.com")) {
+            return ["13335 | 104.21.54.121 | 104.21.0.0/16 | US | arin"];
+          }
+          if (name === "AS13335.asn.cymru.com") {
+            return ["13335 | US | arin | 2010-07-14 | CLOUDFLARENET, US"];
+          }
+          return [];
+        }),
+      },
+    });
+
+    const result = await runScan("app.example.com", platform);
+    expect(result.hosting?.platform?.name).toBe(expectedPlatform);
+    expect(result.hosting?.behindCdn).toBe("Cloudflare");
+  });
+
   it("does not report GitHub Pages platform for non-apex AS36459 GitHub IPs", async () => {
     vi.mocked(fetchHeaders).mockResolvedValue({});
 

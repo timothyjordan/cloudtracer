@@ -1,9 +1,24 @@
 {
   "id": "render",
   "name": "Render",
+  "website": "https://render.com",
+  "verification_domains": [
+    "render.com",
+    "dashboard.render.com"
+  ],
+  "cdn": {
+    "headers": {
+      "X-Render-Origin-Server": "*",
+      "Rndr-Id": "*"
+    },
+    "cnames": [
+      "*.onrender.com"
+    ],
+    "is_platform": true
+  },
   "hosting": {
     "asns": [
-      397086
+      397273
     ],
     "is_platform": true
   }

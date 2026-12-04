@@ -87,6 +87,38 @@ describe("matchCdnByHeaders", () => {
     expect(result[0].evidence).toHaveLength(3);
   });
 
+  it("should detect Render by edge headers", () => {
+    const result = matchCdnByHeaders({
+      "x-render-origin-server": "Render",
+      "rndr-id": "8e57a50d-f74b-40fa",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Render");
+    expect(result[0].evidence).toHaveLength(2);
+  });
+
+  it("should detect Railway by edge headers", () => {
+    const result = matchCdnByHeaders({
+      server: "railway-hikari",
+      "x-railway-edge": "ord1",
+      "x-railway-request-id": "BEsXFHB0QDe4WEbMyCLmYg",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Railway");
+    expect(result[0].evidence).toHaveLength(3);
+  });
+
+  it("should detect Fly.io by edge headers", () => {
+    const result = matchCdnByHeaders({
+      server: "Fly/9bb2ac9a88 (2026-11-23)",
+      "fly-request-id": "01M91MRGSJX2NEABD17GS3EFNQ-ord",
+      via: "1.1 fly.io",
+    });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Fly.io");
+    expect(result[0].evidence).toHaveLength(3);
+  });
+
   it("should return empty for no matches", () => {
     const result = matchCdnByHeaders({ "content-type": "text/html" });
     expect(result).toHaveLength(0);
@@ -111,6 +143,12 @@ describe("matchCdnByCname", () => {
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe("GitHub Pages");
   });
+
+  it("should detect Render, Railway, and Fly.io by CNAME", () => {
+    expect(matchCdnByCname(["my-app.onrender.com"])[0]?.name).toBe("Render");
+    expect(matchCdnByCname(["web-prod.up.railway.app"])[0]?.name).toBe("Railway");
+    expect(matchCdnByCname(["my-app.fly.dev"])[0]?.name).toBe("Fly.io");
+  });
 });
 
 describe("matchHostingByAsn", () => {
@@ -130,6 +168,11 @@ describe("matchHostingByAsn", () => {
     const result = matchHostingByAsn(13335);
     expect(result).toBeDefined();
     expect(result!.name).toBe("Cloudflare");
+  });
+
+  it("should detect Render and Railway by corrected ASNs", () => {
+    expect(matchHostingByAsn(397273)?.name).toBe("Render");
+    expect(matchHostingByAsn(400940)?.name).toBe("Railway");
   });
 
   it("should return undefined for unknown ASN", () => {

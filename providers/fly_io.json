@@ -1,13 +1,25 @@
 {
   "id": "fly_io",
   "name": "Fly.io",
+  "website": "https://fly.io",
+  "verification_domains": [
+    "fly.io"
+  ],
+  "cdn": {
+    "headers": {
+      "Server": "Fly/*",
+      "Fly-Request-Id": "*",
+      "Via": "*fly.io*"
+    },
+    "cnames": [
+      "*.fly.dev"
+    ],
+    "is_platform": true
+  },
   "hosting": {
     "asns": [
       40509
     ],
     "is_platform": true
-  },
-  "verification_domains": [
-    "fly.io"
-  ]
+  }
 }

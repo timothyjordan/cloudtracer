@@ -313,6 +313,41 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     "cnames": [
       "*.github.io"
     ]
+  },
+  {
+    "id": "fly_io",
+    "name": "Fly.io",
+    "headers": {
+      "Server": "Fly/*",
+      "Fly-Request-Id": "*",
+      "Via": "*fly.io*"
+    },
+    "cnames": [
+      "*.fly.dev"
+    ]
+  },
+  {
+    "id": "railway",
+    "name": "Railway",
+    "headers": {
+      "Server": "railway-*",
+      "X-Railway-Edge": "*",
+      "X-Railway-Request-Id": "*"
+    },
+    "cnames": [
+      "*.up.railway.app"
+    ]
+  },
+  {
+    "id": "render",
+    "name": "Render",
+    "headers": {
+      "X-Render-Origin-Server": "*",
+      "Rndr-Id": "*"
+    },
+    "cnames": [
+      "*.onrender.com"
+    ]
   }
 ];
 
@@ -421,14 +456,14 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "railway",
     "name": "Railway",
     "asns": [
-      399561
+      400940
     ]
   },
   {
     "id": "render",
     "name": "Render",
     "asns": [
-      397086
+      397273
     ]
   },
   {
@@ -1896,7 +1931,10 @@ export const HTML_FRAMEWORK_PROVIDERS: readonly HtmlFrameworkProviderEntry[] = [
 export const PLATFORM_PROVIDER_NAMES: readonly string[] = [
   "Vercel",
   "Netlify",
-  "GitHub Pages"
+  "GitHub Pages",
+  "Fly.io",
+  "Railway",
+  "Render"
 ];
 
 export const HOSTING_PLATFORM_PROVIDER_NAMES: readonly string[] = [

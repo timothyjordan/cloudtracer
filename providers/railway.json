@@ -1,9 +1,25 @@
 {
   "id": "railway",
   "name": "Railway",
+  "website": "https://railway.com",
+  "verification_domains": [
+    "railway.com",
+    "docs.railway.com"
+  ],
+  "cdn": {
+    "headers": {
+      "Server": "railway-*",
+      "X-Railway-Edge": "*",
+      "X-Railway-Request-Id": "*"
+    },
+    "cnames": [
+      "*.up.railway.app"
+    ],
+    "is_platform": true
+  },
   "hosting": {
     "asns": [
-      399561
+      400940
     ],
     "is_platform": true
   }
