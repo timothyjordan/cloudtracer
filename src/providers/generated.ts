@@ -315,6 +315,39 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     ]
   },
   {
+    "id": "cloudflare_pages",
+    "name": "Cloudflare Pages",
+    "headers": {},
+    "cnames": [
+      "*.pages.dev"
+    ]
+  },
+  {
+    "id": "deno_deploy",
+    "name": "Deno Deploy",
+    "headers": {
+      "Server": "deploy*",
+      "X-Deno-Trace-Id": "*",
+      "X-Deno-Ray": "*",
+      "Via": "*deno-cluster.net"
+    },
+    "cnames": [
+      "*.deno.dev"
+    ]
+  },
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "headers": {
+      "Server": "Squarespace",
+      "X-ContextId": "*"
+    },
+    "cnames": [
+      "ext-cust.squarespace.com",
+      "ext-sq.squarespace.com"
+    ]
+  },
+  {
     "id": "fly_io",
     "name": "Fly.io",
     "headers": {
@@ -392,6 +425,20 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "name": "GitHub Pages",
     "asns": [
       36459
+    ]
+  },
+  {
+    "id": "deno_deploy",
+    "name": "Deno Deploy",
+    "asns": [
+      15329
+    ]
+  },
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "asns": [
+      53831
     ]
   },
   {
@@ -583,6 +630,15 @@ export const EMAIL_PROVIDERS: readonly EmailProviderEntry[] = [
 ];
 
 export const THIRDPARTY_PROVIDERS: readonly ThirdPartyProviderEntry[] = [
+  {
+    "id": "squarespace",
+    "name": "Squarespace",
+    "scripts": [
+      "static1.squarespace.com",
+      "squarespace-cdn.com"
+    ],
+    "category": "cms"
+  },
   {
     "id": "ab_tasty",
     "name": "AB Tasty",
@@ -1443,15 +1499,6 @@ export const THIRDPARTY_PROVIDERS: readonly ThirdPartyProviderEntry[] = [
     "category": "payments"
   },
   {
-    "id": "squarespace",
-    "name": "Squarespace",
-    "scripts": [
-      "static1.squarespace.com",
-      "squarespace-cdn.com"
-    ],
-    "category": "cms"
-  },
-  {
     "id": "stripe",
     "name": "Stripe",
     "scripts": [
@@ -1932,12 +1979,17 @@ export const PLATFORM_PROVIDER_NAMES: readonly string[] = [
   "Vercel",
   "Netlify",
   "GitHub Pages",
+  "Cloudflare Pages",
+  "Deno Deploy",
+  "Squarespace",
   "Fly.io",
   "Railway",
   "Render"
 ];
 
 export const HOSTING_PLATFORM_PROVIDER_NAMES: readonly string[] = [
+  "Deno Deploy",
+  "Squarespace",
   "Firebase Hosting",
   "Fly.io",
   "Railway",

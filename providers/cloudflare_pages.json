@@ -1,0 +1,12 @@
+{
+  "id": "cloudflare_pages",
+  "name": "Cloudflare Pages",
+  "website": "https://pages.cloudflare.com",
+  "priority": 94,
+  "cdn": {
+    "cnames": [
+      "*.pages.dev"
+    ],
+    "is_platform": true
+  }
+}

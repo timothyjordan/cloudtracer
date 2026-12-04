@@ -1,0 +1,28 @@
+{
+  "id": "deno_deploy",
+  "name": "Deno Deploy",
+  "website": "https://deno.com/deploy",
+  "priority": 95,
+  "verification_domains": [
+    "deno.com",
+    "fresh.deno.dev"
+  ],
+  "cdn": {
+    "headers": {
+      "Server": "deploy*",
+      "X-Deno-Trace-Id": "*",
+      "X-Deno-Ray": "*",
+      "Via": "*deno-cluster.net"
+    },
+    "cnames": [
+      "*.deno.dev"
+    ],
+    "is_platform": true
+  },
+  "hosting": {
+    "asns": [
+      15329
+    ],
+    "is_platform": true
+  }
+}

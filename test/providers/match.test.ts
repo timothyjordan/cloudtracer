@@ -119,6 +119,29 @@ describe("matchCdnByHeaders", () => {
     expect(result[0].evidence).toHaveLength(3);
   });
 
+  it("should detect Squarespace and Deno Deploy by edge headers", () => {
+    const sq = matchCdnByHeaders({
+      server: "Squarespace",
+      "x-contextid": "abc123",
+    });
+    expect(sq).toHaveLength(1);
+    expect(sq[0].name).toBe("Squarespace");
+    expect(sq[0].evidence).toHaveLength(2);
+
+    const deno = matchCdnByHeaders({
+      server: "deployd",
+      "x-deno-trace-id": "deadbeef",
+      via: "HTTP/2 ord.vultr.prod.deno-cluster.net",
+    });
+    expect(deno).toHaveLength(1);
+    expect(deno[0].name).toBe("Deno Deploy");
+    expect(deno[0].evidence).toHaveLength(3);
+
+    const denoLegacy = matchCdnByHeaders({ server: "deploy/us-east4" });
+    expect(denoLegacy).toHaveLength(1);
+    expect(denoLegacy[0].name).toBe("Deno Deploy");
+  });
+
   it("should return empty for no matches", () => {
     const result = matchCdnByHeaders({ "content-type": "text/html" });
     expect(result).toHaveLength(0);
@@ -149,6 +172,13 @@ describe("matchCdnByCname", () => {
     expect(matchCdnByCname(["web-prod.up.railway.app"])[0]?.name).toBe("Railway");
     expect(matchCdnByCname(["my-app.fly.dev"])[0]?.name).toBe("Fly.io");
   });
+
+  it("should detect Squarespace, Cloudflare Pages, and Deno Deploy by CNAME", () => {
+    expect(matchCdnByCname(["ext-cust.squarespace.com"])[0]?.name).toBe("Squarespace");
+    expect(matchCdnByCname(["ext-sq.squarespace.com"])[0]?.name).toBe("Squarespace");
+    expect(matchCdnByCname(["my-site.pages.dev"])[0]?.name).toBe("Cloudflare Pages");
+    expect(matchCdnByCname(["my-app.deno.dev"])[0]?.name).toBe("Deno Deploy");
+  });
 });
 
 describe("matchHostingByAsn", () => {
@@ -170,9 +200,11 @@ describe("matchHostingByAsn", () => {
     expect(result!.name).toBe("Cloudflare");
   });
 
-  it("should detect Render and Railway by corrected ASNs", () => {
+  it("should detect Render, Railway, Squarespace, and Deno Deploy by ASN", () => {
     expect(matchHostingByAsn(397273)?.name).toBe("Render");
     expect(matchHostingByAsn(400940)?.name).toBe("Railway");
+    expect(matchHostingByAsn(53831)?.name).toBe("Squarespace");
+    expect(matchHostingByAsn(15329)?.name).toBe("Deno Deploy");
   });
 
   it("should return undefined for unknown ASN", () => {

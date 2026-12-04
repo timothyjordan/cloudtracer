@@ -1,6 +1,28 @@
 {
   "id": "squarespace",
   "name": "Squarespace",
+  "website": "https://www.squarespace.com",
+  "priority": 96,
+  "verification_domains": [
+    "squarespace.com"
+  ],
+  "cdn": {
+    "headers": {
+      "Server": "Squarespace",
+      "X-ContextId": "*"
+    },
+    "cnames": [
+      "ext-cust.squarespace.com",
+      "ext-sq.squarespace.com"
+    ],
+    "is_platform": true
+  },
+  "hosting": {
+    "asns": [
+      53831
+    ],
+    "is_platform": true
+  },
   "thirdparty": {
     "scripts": [
       "static1.squarespace.com",
