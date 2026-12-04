@@ -260,6 +260,80 @@ describe("runWeeklyAudit deduplication and retries", () => {
     }
   });
 
+  it("retries when a scan completes without error but omits a required layer", async () => {
+    const tmp = mkdtempSync(join(tmpdir(), "ct-weekly-missing-layer-"));
+    try {
+      const benchmarksPath = join(tmp, "benchmarks.json");
+      writeFileSync(
+        benchmarksPath,
+        JSON.stringify({
+          version: 1,
+          benchmarks: [
+            {
+              domain: "partial-layer.dev",
+              description: "Omits dns on attempt 1",
+              tags: ["dns:cloudflare"],
+              expect: {
+                requiredLayers: ["dns"],
+                dns: { provider: "Cloudflare", minNameservers: 1 },
+              },
+            },
+          ],
+        }),
+      );
+
+      let callsWithRetry = 0;
+      const scanRetry = vi.fn(async (domain: string) => {
+        callsWithRetry++;
+        if (callsWithRetry === 1) {
+          return { domain, scannedAt: "2026-12-03T15:00:00Z" };
+        }
+        return {
+          domain,
+          scannedAt: "2026-12-03T15:00:00Z",
+          dns: {
+            nameservers: ["ns1.ns.cloudflare.com"],
+            provider: { name: "Cloudflare", confidence: "high" },
+          },
+        };
+      });
+
+      const retried = await runWeeklyAudit({
+        benchmarksPath,
+        scope: "benchmarks",
+        concurrency: 1,
+        timeoutMs: 5000,
+        retries: 1,
+        retryDelayMs: 0,
+        scanFn: scanRetry,
+      });
+      expect(callsWithRetry).toBe(2);
+      expect(retried.summary.benchmarks.passing).toBe(1);
+      expect(retried.findings).toEqual([]);
+
+      let callsNoRetry = 0;
+      const scanNoRetry = vi.fn(async (domain: string) => {
+        callsNoRetry++;
+        return { domain, scannedAt: "2026-12-03T15:00:00Z" };
+      });
+
+      const notRetried = await runWeeklyAudit({
+        benchmarksPath,
+        scope: "benchmarks",
+        concurrency: 1,
+        timeoutMs: 5000,
+        retries: 0,
+        retryDelayMs: 0,
+        scanFn: scanNoRetry,
+      });
+      expect(callsNoRetry).toBe(1);
+      expect(notRetried.summary.benchmarks.failing).toBe(1);
+      expect(notRetried.findings[0].details[0]).toContain("dns");
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it("preserves partial results on timeout so evaluateProviderResult credits matched layers instead of discarding result", async () => {
     const tmp = mkdtempSync(join(tmpdir(), "ct-weekly-timeout-"));
     try {
