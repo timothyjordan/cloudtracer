@@ -107,7 +107,7 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 3 December 2026</p>
+          <p class="muted">Last updated: 4 December 2026</p>
 
           <p class="lede">
             <strong>The sites you scan and the results you get are not tracked
@@ -164,10 +164,24 @@
             records from the sources that publish them:
           </p>
           <ul>
-            <li><strong>Cloudflare DNS over HTTPS</strong> for DNS records</li>
             <li>
-              <strong>RDAP registry services</strong>, with a WHOIS fallback in
-              the CLI, for domain registration data
+              <strong>Cloudflare DNS over HTTPS</strong>
+              (<code>cloudflare-dns.com</code>) for DNS records in the extension
+              and web scanner, and as an ASN lookup fallback in the CLI when the
+              system resolver does not return a Team Cymru record
+            </li>
+            <li>
+              <strong>RIPE Stat</strong> (<code>stat.ripe.net</code>, operated
+              by RIPE NCC) as an ASN lookup fallback that receives the scanned
+              site's IP address when Team Cymru DNS lookups do not return a
+              record
+            </li>
+            <li>
+              <strong>RDAP registry services</strong> (<code>rdap.org</code> and
+              authoritative TLD registries discovered via the
+              <strong>IANA RDAP bootstrap</strong> at
+              <code>data.iana.org</code>), with a WHOIS fallback in the CLI, for
+              domain registration data
             </li>
             <li>
               <strong>Certificate Transparency logs</strong> via SSLMate

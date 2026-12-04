@@ -42,7 +42,7 @@ Performance: DNS resolution, TLS handshake, time to first byte, and total respon
 Email: the MX provider, plus whether SPF and DMARC are present.
 Third-party services: analytics, marketing, and monitoring tools detected in the page.
 
-Scanning happens entirely in your browser. There is no CloudTracer server in the scan path and no account. CloudTracer reads public infrastructure records directly: DNS over HTTPS via Cloudflare, registration data over RDAP, certificates from public Certificate Transparency logs, and the page's own HTML to spot third-party scripts.
+Scanning happens entirely in your browser. There is no CloudTracer server in the scan path and no account. CloudTracer reads public infrastructure records directly: DNS over HTTPS via Cloudflare, ASN fallback data from RIPE Stat, registration data over RDAP (including the IANA RDAP bootstrap), certificates from public Certificate Transparency logs, and the page's own HTML to spot third-party scripts.
 
 The site you scan and the content of the page are not tracked. Not the domain, not the results.
 
@@ -136,7 +136,7 @@ No, I am not using remote code
 If detail is requested:
 
 ```
-All code is bundled in the extension package. CloudTracer executes no remotely hosted scripts and uses no eval. It makes network requests to public read-only APIs for data only (Cloudflare DNS over HTTPS, RDAP, and Certificate Transparency logs), and to one analytics endpoint, never to fetch executable code.
+All code is bundled in the extension package. CloudTracer executes no remotely hosted scripts and uses no eval. It makes network requests to public read-only APIs for data only (Cloudflare DNS over HTTPS, RIPE Stat, RDAP including the IANA RDAP bootstrap, and Certificate Transparency logs), and to one analytics endpoint, never to fetch executable code.
 ```
 
 ### Data usage
