@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/timothyjordan/cloudtracer/compare/extension-v0.1.3...extension-v0.1.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* resolve 2026-12-04 weekly audit failures (TJ-2087) ([#50](https://github.com/timothyjordan/cloudtracer/issues/50)) ([3054479](https://github.com/timothyjordan/cloudtracer/commit/305447902fd47185815ca2ea3c45f5a37bf09c66))
+* **ssl:** use CertSpotter CT API with crt.sh fallback (TJ-2080) ([#47](https://github.com/timothyjordan/cloudtracer/issues/47)) ([c68063a](https://github.com/timothyjordan/cloudtracer/commit/c68063a798cb4e1f475260730e90ee0c8e72ca9b))
+
 ## [0.1.3](https://github.com/timothyjordan/cloudtracer/compare/extension-v0.1.2...extension-v0.1.3) (2026-11-20)
 
 

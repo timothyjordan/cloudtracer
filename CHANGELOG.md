@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.2.0](https://github.com/timothyjordan/cloudtracer/compare/cloudtracer-v0.1.4...cloudtracer-v0.2.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* bump minimum Node.js version from 20 to 22 (TJ-2121) ([#52](https://github.com/timothyjordan/cloudtracer/issues/52))
+
+### Features
+
+* **audit:** unified weekly audit workflow with Linear issue reporting (TJ-2082) ([#48](https://github.com/timothyjordan/cloudtracer/issues/48)) ([6b32a0c](https://github.com/timothyjordan/cloudtracer/commit/6b32a0c3f3b58105719d0effa0ed7024d7421044))
+* automated provider-freshness verification harness and drift cadence (TJ-1994) ([#42](https://github.com/timothyjordan/cloudtracer/issues/42)) ([c6c3d71](https://github.com/timothyjordan/cloudtracer/commit/c6c3d71300d730dc9fe1b10589c322d111d68dc4))
+* **providers:** implement 11 open provider definition issues (TJ-2109) ([#51](https://github.com/timothyjordan/cloudtracer/issues/51)) ([6914296](https://github.com/timothyjordan/cloudtracer/commit/691429645a903285fef3e67f28ed91a7c1e38774))
+* **site:** overhaul landing page, add web scanner & compare page, migrate to Cloudflare Workers (TJ-1998) ([#46](https://github.com/timothyjordan/cloudtracer/issues/46)) ([80378c7](https://github.com/timothyjordan/cloudtracer/commit/80378c7eb313115abb6df348c1f3dfe0af5631a7))
+
+
+### Bug Fixes
+
+* resolve 2026-12-04 weekly audit failures (TJ-2087) ([#50](https://github.com/timothyjordan/cloudtracer/issues/50)) ([3054479](https://github.com/timothyjordan/cloudtracer/commit/305447902fd47185815ca2ea3c45f5a37bf09c66))
+* **ssl:** use CertSpotter CT API with crt.sh fallback (TJ-2080) ([#47](https://github.com/timothyjordan/cloudtracer/issues/47)) ([c68063a](https://github.com/timothyjordan/cloudtracer/commit/c68063a798cb4e1f475260730e90ee0c8e72ca9b))
+
+
+### Miscellaneous Chores
+
+* bump minimum Node.js version from 20 to 22 (TJ-2121) ([#52](https://github.com/timothyjordan/cloudtracer/issues/52)) ([d790ef1](https://github.com/timothyjordan/cloudtracer/commit/d790ef1179ca171a3159ba5a684b95ebbe43a7df))
+
 ## [0.1.4](https://github.com/timothyjordan/cloudtracer/compare/cloudtracer-v0.1.3...cloudtracer-v0.1.4) (2026-11-20)
 
 
