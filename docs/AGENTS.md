@@ -45,7 +45,7 @@ CloudTracer ships an [agentskills.io](https://agentskills.io/specification) skil
 npx skills add timothyjordan/cloudtracer
 ```
 
-You can also manage the skill via the built-in installer (`npx cloudtracer skill`, `cloudtracer skill update`, `cloudtracer skill uninstall`).
+You can also use the built-in installer (`npx cloudtracer skill`, `cloudtracer skill update`, `cloudtracer skill uninstall`) when you need `--check` drift checks or a guided `--project` install.
 
 - Skill definition: [`/.well-known/agent-skills/cloudtracer/SKILL.md`](/.well-known/agent-skills/cloudtracer/SKILL.md)
 - Discovery index: [`/.well-known/agent-skills/index.json`](/.well-known/agent-skills/index.json)

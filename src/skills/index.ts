@@ -761,6 +761,9 @@ function report(c: Ctx, args: ReportArgs): void {
     if (drift) deps.stdout(`Run \`cloudtracer skill ${verb}\` without --check to apply.`);
   } else {
     deps.stdout(`Done — ${summary || 'nothing to do'}`);
+    if (verb === 'install') {
+      deps.stdout('Tip: `npx skills add timothyjordan/cloudtracer` is the recommended install path.');
+    }
   }
 }
 

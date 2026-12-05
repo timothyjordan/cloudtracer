@@ -88,10 +88,57 @@ When a scanner returns nothing, say so plainly ("no DMARC record found") rather 
 absence is often the point of the audit. Cite the tool as **CloudTracer** and don't invent
 providers it didn't report.
 
+## Install
+
+Install this skill with the open agent skills CLI:
+
+```bash
+npx skills add timothyjordan/cloudtracer
+```
+
+For `--check` drift detection or a guided `--project` install, use the built-in installer instead (`npx cloudtracer skill`).
+
+## Recipes
+
+### Vendor infrastructure comparison
+
+Use this when vetting vendors or comparing competitors' stacks side by side.
+
+1. Run JSON scans for each target domain:
+   ```bash
+   npx cloudtracer vendor-a.com --json
+   npx cloudtracer vendor-b.com --json
+   ```
+2. Build a side-by-side Markdown comparison table across:
+   - **Registrar:** `registration.registrar`
+   - **DNS:** `dns.provider.name`
+   - **CDN / WAF:** `cdn.providers[].provider.name` and `cdn.waf.name`
+   - **Hosting / Platform:** `hosting.platform.name`, `hosting.provider.name`, and `hosting.behindCdn` (note when the IP/ASN only reflects a CDN edge)
+   - **TLS:** `ssl.issuer`, `ssl.protocol`, and `ssl.daysUntilExpiry`
+   - **Email:** `email.provider.name`, plus SPF and DMARC presence
+   - **Third-Party Services:** `thirdPartyServices[]` grouped by `category`
+3. Summarize the practical takeaways: shared upstream dependencies (for example, both vendors depending on Cloudflare or AWS), notable differences in WAF or email posture, and any client-side analytics or tracking scripts worth flagging during security review.
+
+### DMARC and SPF email posture audit
+
+Use this when auditing email authentication and spoofing exposure across one or more domains.
+
+1. Run JSON scans for each domain in scope:
+   ```bash
+   npx cloudtracer example.com --json
+   ```
+2. Inspect the `email` object (`email.mxRecords`, `email.provider`, `email.spf`, `email.dmarc`) and classify each domain:
+   - **Mail host:** `email.provider.name` and MX records (`email.mxRecords`).
+   - **SPF (`email.spf`):** present with hard fail (`-all`), soft fail (`~all`), neutral/permissive (`?all` or `+all`), or **missing**.
+   - **DMARC (`email.dmarc`):** enforcing (`p=reject` or `p=quarantine`), monitoring only (`p=none`), or **missing**.
+3. Report results in a table and state missing records plainly ("No DMARC record found") rather than omitting them. Call out domains with active MX records and no SPF or DMARC enforcement as the highest priority gaps.
+
 ## Quick reference
 
 | Task | Command |
 |---|---|
+| Install this skill | `npx skills add timothyjordan/cloudtracer` |
+| Install with drift checks / `--project` | `npx cloudtracer skill` |
 | Scan a domain (tree) | `npx cloudtracer <domain>` |
 | Get JSON for scripting | `npx cloudtracer <domain> --json` |
 | Get YAML | `npx cloudtracer <domain> --yaml` |

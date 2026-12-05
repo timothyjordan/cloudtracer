@@ -37,8 +37,19 @@ cloudtracer example.com
 ## Agent skill
 
 CloudTracer ships an [agent skill](https://agentskills.io/specification) so AI coding agents
-(Claude Code, Codex, Cursor, OpenCode, and others) know how to run it. Install it into the agents
-you use with the CLI:
+(Claude Code, Codex, Cursor, OpenCode, and others) know how to run it. Install it with the
+open agent skills CLI:
+
+```bash
+npx skills add timothyjordan/cloudtracer
+```
+
+Pass `-g` to install globally across projects.
+
+### Built-in installer (drift checks and `--project`)
+
+You can also manage the skill directly with CloudTracer's built-in installer when you want
+`--check` drift detection, a guided `--project` install, or an install without a separate CLI:
 
 ```bash
 npx cloudtracer skill            # install (auto-detects your configured agents)
@@ -46,8 +57,8 @@ cloudtracer skill update         # pull the latest version
 cloudtracer skill uninstall      # remove it
 ```
 
-The command is idempotent — it auto-detects your coding agents, shows a checklist, and only writes
-what changed. Useful flags:
+The built-in installer is idempotent: it auto-detects your coding agents, shows a checklist,
+and only writes what changed. Useful flags:
 
 | Flag | Description |
 |------|-------------|
