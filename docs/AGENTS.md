@@ -24,7 +24,7 @@ This file is the agent-friendly entry point for the project. Every canonical HTM
 
 ## Install
 
-### CLI (Node.js 20+)
+### CLI (Node.js 22+)
 
 ```sh
 npx cloudtracer example.com

@@ -16,7 +16,7 @@ Match the surrounding code: its style, patterns, and test conventions.
 
 ## The stack
 
-TypeScript, ESM only (`"type": "module"`), Node 20+. Bundled with tsup, tested with
+TypeScript, ESM only (`"type": "module"`), Node 22+. Bundled with tsup, tested with
 Vitest, linted with ESLint using `typescript-eslint` **strict**. The package manager
 is **npm** (there is a committed `package-lock.json`). Do not introduce pnpm or yarn.
 

@@ -13,7 +13,7 @@ newest work last. Treat it as the review to act on.
 
 ## The stack
 
-TypeScript, ESM only, Node 20+. npm (there is a committed `package-lock.json`);
+TypeScript, ESM only, Node 22+. npm (there is a committed `package-lock.json`);
 do not introduce pnpm or yarn. Relative imports carry a `.js` extension even
 though the files are `.ts` (`import { runScan } from "./scanner.js"`). ESLint runs
 `typescript-eslint` **strict**.

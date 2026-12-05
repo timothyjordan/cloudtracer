@@ -62,7 +62,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # Node 24, not the Node 20 the rest of the repo targets. Trusted
+      # Node 24, not the Node 22 the rest of the repo targets. Trusted
       # Publishing needs npm 11.5.1+ (older CLIs sign sigstore provenance but
       # don't use the OIDC token as actual auth, so the publish lands
       # uncredentialed and npm returns a misleading 404), and npm documents a
@@ -128,7 +128,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies

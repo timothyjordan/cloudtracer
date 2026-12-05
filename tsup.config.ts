@@ -9,13 +9,13 @@ export default defineConfig([
     format: "esm",
     dts: true,
     clean: true,
-    target: "node20",
+    target: "node22",
   },
   {
     entry: { cli: "src/cli.ts" },
     format: "esm",
     clean: false,
-    target: "node20",
+    target: "node22",
     banner: {
       js: "#!/usr/bin/env node",
     },

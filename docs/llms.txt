@@ -2,7 +2,7 @@
 
 > Open-source CLI, Chrome extension, agent skill, and live web scanner that identifies the cloud providers, CDN, registrar, hosting platform, TLS certificate, email host, and third-party services behind any website.
 
-- CLI: `npx cloudtracer example.com` (Node.js 20+, Apache-2.0)
+- CLI: `npx cloudtracer example.com` (Node.js 22+, Apache-2.0)
 - Agent skill: `npx skills add timothyjordan/cloudtracer`
 - Chrome extension: https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk
 - Live web scanner: https://cloudtracer.dev/scan.html
