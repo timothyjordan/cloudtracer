@@ -431,4 +431,41 @@ describe('skill — arguments + telemetry', () => {
     expect(await runSkillsCommand({ agent: ['nope'] }, deps(new FakeFs()))).toBe(2);
     expect(await runSkillsCommand({ link: true, copy: true }, deps(new FakeFs()))).toBe(2);
   });
+
+  it('prints the npx skills add tip on clean install, and omits it on update, --project, --check, --json, conflict, and uninstall', async () => {
+    const installDeps = deps(new FakeFs());
+    expect(await runSkillsCommand({ target: TARGET }, installDeps)).toBe(0);
+    expect(installDeps.out.join('\n')).toContain('npx skills add timothyjordan/cloudtracer');
+
+    const updateDeps = deps(new FakeFs());
+    expect(await runSkillsCommand({ action: 'update', target: TARGET }, updateDeps)).toBe(0);
+    expect(updateDeps.out.join('\n')).not.toContain('npx skills add timothyjordan/cloudtracer');
+
+    const projectFs = new FakeFs();
+    const projectDeps = deps(projectFs);
+    expect(await runSkillsCommand({ project: true, yes: true }, projectDeps)).toBe(0);
+    expect(projectDeps.out.join('\n')).not.toContain('npx skills add timothyjordan/cloudtracer');
+
+    const conflictFs = new FakeFs();
+    conflictFs.dirs.add(`${TARGET}/cloudtracer`);
+    conflictFs.files.set(`${TARGET}/cloudtracer/SKILL.md`, '---\nname: someone-else\n---\nx');
+    const conflictDeps = deps(conflictFs);
+    expect(await runSkillsCommand({ target: TARGET }, conflictDeps)).toBe(1);
+    expect(conflictDeps.out.join('\n')).not.toContain('npx skills add timothyjordan/cloudtracer');
+
+    const checkDeps = deps(new FakeFs());
+    expect(await runSkillsCommand({ target: TARGET, check: true }, checkDeps)).toBe(1);
+    expect(checkDeps.out.join('\n')).not.toContain('npx skills add timothyjordan/cloudtracer');
+
+    const jsonDeps = deps(new FakeFs());
+    expect(await runSkillsCommand({ target: TARGET, output: 'json' }, jsonDeps)).toBe(0);
+    expect(() => JSON.parse(jsonDeps.out.join('\n'))).not.toThrow();
+
+    const fs = new FakeFs();
+    fs.dirs.add('/home/u/.claude/skills/cloudtracer');
+    fs.files.set(CLAUDE_FILE, skill('0.2.0'));
+    const uninstallDeps = deps(fs);
+    expect(await runSkillsCommand({ action: 'uninstall', yes: true }, uninstallDeps)).toBe(0);
+    expect(uninstallDeps.out.join('\n')).not.toContain('npx skills add timothyjordan/cloudtracer');
+  });
 });
