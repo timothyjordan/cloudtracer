@@ -472,7 +472,7 @@ async function installTargets(
         e.plan.action === 'conflict' ? e.plan.conflictReason : undefined,
       ),
     );
-    report(c, { source: skillSourceUrl(), newVersion, results, usedDefaultAgent });
+    report(c, { action, source: skillSourceUrl(), newVersion, results, usedDefaultAgent });
     return entries.some((e) => e.plan.action !== 'unchanged') ? 1 : 0;
   }
 
@@ -511,7 +511,7 @@ async function installTargets(
     new_version: newVersion,
     run_id: deps.runId,
   });
-  report(c, { source: skillSourceUrl(), newVersion, results, usedDefaultAgent });
+  report(c, { action, source: skillSourceUrl(), newVersion, results, usedDefaultAgent });
 
   return counts.error > 0 || entries.some((e) => e.plan.action === 'conflict') ? 1 : 0;
 }
@@ -642,7 +642,7 @@ async function runUninstall(c: Ctx): Promise<number> {
     errors: counts.error,
     run_id: deps.runId,
   });
-  report(c, { source: null, newVersion: null, results, usedDefaultAgent: false });
+  report(c, { action: 'uninstall', source: null, newVersion: null, results, usedDefaultAgent: false });
   if (c.dryRun) return found.length > 0 ? 1 : 0;
   return counts.error > 0 ? 1 : 0;
 }
@@ -694,6 +694,7 @@ function tildify(p: string, home: string): string {
 }
 
 interface ReportArgs {
+  action: 'install' | 'update' | 'uninstall';
   source: string | null;
   newVersion: string | null;
   results: TargetResult[];
@@ -761,7 +762,7 @@ function report(c: Ctx, args: ReportArgs): void {
     if (drift) deps.stdout(`Run \`cloudtracer skill ${verb}\` without --check to apply.`);
   } else {
     deps.stdout(`Done — ${summary || 'nothing to do'}`);
-    if (verb === 'install') {
+    if (args.action === 'install' && c.scope !== 'local' && t.error === 0 && t.skipped === 0) {
       deps.stdout('Tip: `npx skills add timothyjordan/cloudtracer` is the recommended install path.');
     }
   }
