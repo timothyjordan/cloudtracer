@@ -405,6 +405,18 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     "cnames": [
       "*.onrender.com"
     ]
+  },
+  {
+    "id": "shopify",
+    "name": "Shopify",
+    "headers": {
+      "X-ShopId": "*",
+      "X-Shopify-Stage": "*",
+      "Powered-By": "Shopify"
+    },
+    "cnames": [
+      "shops.myshopify.com"
+    ]
   }
 ];
 
@@ -2026,7 +2038,8 @@ export const PLATFORM_PROVIDER_NAMES: readonly string[] = [
   "Squarespace",
   "Fly.io",
   "Railway",
-  "Render"
+  "Render",
+  "Shopify"
 ];
 
 export const HOSTING_PLATFORM_PROVIDER_NAMES: readonly string[] = [
