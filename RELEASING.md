@@ -2,15 +2,15 @@
 
 This repo ships two things to two different places: the `cloudtracer` npm
 package (CLI plus library) and the Chrome extension. They version
-independently. This file covers how each one is released, what is automated,
-and what a human still has to do.
+independently. This file covers how each one is released and what the release
+workflow automates.
 
 ## Quick reference
 
 | Surface | Trigger | Versioned by | Distribution | Manual step |
 |---|---|---|---|---|
 | `cloudtracer` (CLI + library) | merge the release-please PR | Conventional Commits touching anything outside `extension/` | npm, with provenance via OIDC | none |
-| Chrome extension | merge the release-please PR | Conventional Commits touching `extension/` | `.zip` on the `extension-v<version>` GitHub Release | upload the `.zip` to the Chrome Web Store |
+| Chrome extension | merge the release-please PR | Conventional Commits touching `extension/` | `.zip` on the `extension-v<version>` GitHub Release, plus automated Chrome Web Store submission | none (auto-publishes after Google review) |
 
 The one action that ships a release is **merging the "chore: release main" PR**
 that the [release-please](https://github.com/googleapis/release-please) bot
@@ -74,7 +74,10 @@ on Node 22, so the zip is still built on the floor.
 
 ## B. The Chrome extension
 
-**Trigger:** merge the bot's PR, same as above.
+**Trigger:** merge the bot's PR, same as above. Note that `publish-extension`
+and `publish-cws` only run when the release bumps `extension`, which requires at
+least one Conventional Commit (`feat:` or `fix:`) touching files under
+`extension/`.
 
 **What merging does:**
 
@@ -83,13 +86,28 @@ on Node 22, so the zip is still built on the floor.
    matches the tag.
 2. It tags `extension-v<version>` and creates a GitHub Release. This one is
    deliberately **not** a draft, because the next step uploads an asset to it.
-3. The `publish-extension` job builds, tests, packages the zip, and attaches
-   `cloudtracer-extension-<version>.zip` to that release.
+3. The `publish-extension` job builds, tests, packages
+   `cloudtracer-extension-<version>.zip`, uploads that exact zip as the
+   `extension-zip` workflow artifact, and attaches it to the GitHub Release.
+4. The `publish-cws` job downloads `extension-zip` and submits it directly to
+   the Chrome Web Store via Chrome Web Store API v2 using `curl` and `jq` (with
+   no third-party marketplace action):
+   - Exchanges the OAuth refresh token for a short-lived access token.
+   - Uploads the zip via `:upload` and polls `:fetchStatus` if the upload is
+     `IN_PROGRESS`.
+   - Calls `:publish` with `{"publishType": "DEFAULT_PUBLISH"}`.
 
-**The remaining human step:** download the zip from the release and upload it
-to the Chrome Web Store developer dashboard. The extension is not auto-pushed
-to the store. Store review gates every update anyway, so an automated upload
-would not make it ship faster.
+**After submission:** no manual upload is required. Because `publish-cws`
+submits with `DEFAULT_PUBLISH`, the Chrome Web Store moves the new version to
+`PENDING_REVIEW` and publishes it automatically once Google approves the review.
+Existing Chrome installations then auto-update from the store.
+
+**Auth and config:** `publish-cws` reads GitHub repository variables
+`CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`, plus repository secrets
+`CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, and `CWS_REFRESH_TOKEN`. If the OAuth
+token exchange fails with `invalid_grant`, confirm the Google Cloud OAuth
+consent screen is set to **In production** (not Testing, where refresh tokens
+expire after 7 days).
 
 To build the same zip locally:
 
@@ -120,10 +138,12 @@ reason to reach for a draft.
 ## Escape hatch: republish one package
 
 If a publish fails for an infrastructure reason (npm outage, a missing Trusted
-Publisher) after release-please has already tagged, do not force another
-release commit. Run the `Release` workflow manually from the Actions tab and
-pass the package path: `.` for the CLI, `extension` for the extension. That
-skips release-please and runs only that publish job.
+Publisher, or a Chrome Web Store API/credential error) after release-please has
+already tagged, do not force another release commit. Run the `Release` workflow
+manually from the Actions tab and pass the package path: `.` for the CLI
+(`publish-npm`), or `extension` for the extension (`publish-extension` followed
+by `publish-cws`). That skips release-please and runs only that surface's
+publish jobs.
 
 Use this to recover from a broken run, never for a routine release.
 
