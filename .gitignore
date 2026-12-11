@@ -15,3 +15,5 @@ coverage/
 cloudtracer-extension-*.zip
 .env*
 !.env.example
+linear-key.txt
+.linear-key

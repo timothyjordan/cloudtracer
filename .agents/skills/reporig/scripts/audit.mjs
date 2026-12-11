@@ -663,6 +663,18 @@ function auditSkills(rootDir, parsedConfig) {
   );
 
   const seenNames = new Set();
+  const vendoredPackDirs = new Set();
+  if (parsedConfig?.valid && Array.isArray(parsedConfig.config?.skills?.packs)) {
+    for (const pack of parsedConfig.config.skills.packs) {
+      if (Array.isArray(pack.installedDirs)) {
+        for (const dirName of pack.installedDirs) {
+          if (typeof dirName === 'string' && dirName.length > 0) {
+            vendoredPackDirs.add(dirName);
+          }
+        }
+      }
+    }
+  }
   let totalFrontmatterBytes = 0;
   const oversizedSkills = [];
   const separateClaudeSkills = [];
@@ -716,7 +728,9 @@ function auditSkills(rootDir, parsedConfig) {
         const content = readTextIfExists(skillMdPath) ?? '';
         totalFrontmatterBytes += extractFrontmatterBytes(content);
         const lineCount = countLines(content);
-        if (lineCount > SKILL_BODY_LINE_LIMIT) {
+        const isVendoredPackSkill =
+          !isSeparateClaude && vendoredPackDirs.has(entry.name);
+        if (lineCount > SKILL_BODY_LINE_LIMIT && !isVendoredPackSkill) {
           oversizedSkills.push({
             name: entry.name,
             path: `${relPrefix}/${entry.name}/SKILL.md`,
@@ -1131,7 +1145,7 @@ export function auditRepo(cwd) {
       title: 'Fragmented always-on instruction files outside AGENTS.md',
       detail: `Additional root rules load alongside or instead of AGENTS.md: ${fileSummary}.`,
       recommendation:
-        'Consolidate universal rules into AGENTS.md, bridge CLAUDE.md via @AGENTS.md, and move path-specific rules into Tier 2 scoped files or .agents/references/.',
+        'Consolidate universal rules into AGENTS.md, bridge CLAUDE.md via @AGENTS.md (or remove CLAUDE.md and set claudeBridge: false in .agents/reporig.json for Claude Code v2.1.277+), and move path-specific rules into Tier 2 scoped files or .agents/references/.',
     });
   }
 
