@@ -1117,12 +1117,6 @@ section h2 {
   font-size: 17px;
 }
 
-.scan-footnote {
-  margin-top: 28px;
-  font-size: 0.875rem;
-  color: var(--fg-muted);
-}
-
 .scan-notes {
   margin-top: 44px;
   padding-top: 32px;
