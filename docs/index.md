@@ -52,14 +52,12 @@ $ cloudtracer cloudtracer.dev
   │   Protocol : TLSv1.3
   │   Expires  : Feb 17, 2027 (89 days remaining)
   │   SANs     : *.cloudtracer.dev, cloudtracer.dev
-  ├── Performance
-  │   DNS      : 18ms
-  │   TLS      : 57ms
-  │   TTFB     : 64ms
-  │   Response : 72ms
-  │   Size     : 16.1 KB
-  └── Third-Party Services
-      Analytics : Google Analytics
+  └── Performance
+      DNS      : 18ms
+      TLS      : 57ms
+      TTFB     : 64ms
+      Response : 72ms
+      Size     : 16.1 KB
 ```
 
 ## Eight scanners, one tree

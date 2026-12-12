@@ -253,7 +253,10 @@
       if (scanId !== activeScanId || (err instanceof DOMException && err.name === "AbortError")) {
         return;
       }
-      if (errorClass === "other" && err instanceof TypeError) {
+      if (
+        errorClass === "other" &&
+        (err instanceof TypeError || (err && err.name === "TypeError"))
+      ) {
         errorClass = "network";
       }
       trackWebEvent("web_scan_error", { error_class: errorClass });
