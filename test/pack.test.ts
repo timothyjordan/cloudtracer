@@ -31,6 +31,12 @@ describe("npm pack contents", () => {
     expect(paths).toContain("dist/index.d.ts");
   });
 
+  it("should include license, notice, and readme files", () => {
+    expect(paths).toContain("LICENSE");
+    expect(paths).toContain("NOTICE");
+    expect(paths).toContain("README.md");
+  });
+
   it("should not include source or test files", () => {
     const hasSrc = paths.some((p) => p.startsWith("src/"));
     const hasTest = paths.some((p) => p.startsWith("test/"));

@@ -2,6 +2,13 @@
 
 Thanks for helping make CloudTracer more accurate. The fastest way to contribute is to teach CloudTracer a new cloud provider, CDN, DNS host, email provider, or third-party service in a single-file pull request.
 
+By participating in this project, you agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md). For project roles and decision-making, see [GOVERNANCE.md](GOVERNANCE.md). To report a vulnerability, follow [SECURITY.md](SECURITY.md) rather than opening a public issue.
+
+## Prerequisites
+
+- Node.js 22 or newer (matches `engines.node` in [`package.json`](package.json))
+- `npm` (bundled with Node.js)
+
 ## Teach CloudTracer a provider (10-minute PR)
 
 Every provider definition lives in its own JSON file under `providers/<slug>.json`, validated against [`providers/schema.json`](providers/schema.json).
@@ -67,6 +74,37 @@ Use the provider PR template (`?template=provider.md`), include a public verific
 
 For bug fixes or features outside `providers/`:
 
-1. Check existing issues or open one to align on scope before large changes.
+1. Check existing issues or [Discussions](https://github.com/timothyjordan/cloudtracer/discussions), or open an issue to align on scope before large changes.
 2. Add unit tests covering your change.
-3. Run `npm run providers:validate`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run build:ext`, and `npm run test:unit` before opening your PR.
+3. Run the full verification suite before opening your PR:
+
+```bash
+npm run providers:validate
+npm run lint
+npm run typecheck
+npm run build
+npm run build:ext
+npm run test:unit
+```
+
+### Repository surfaces
+
+- `src/` and `test/`: CLI, scanner library, and unit tests
+- `extension/`: Chrome extension popup and manifest (`npm run build:ext`, `npm run dev:ext`)
+- `worker/`: Cloudflare Worker powering `/api/scan` on `cloudtracer.dev` (checked by `npm run lint` and `npm run typecheck`)
+- `docs/`: Static site published to `cloudtracer.dev`
+- `skills/cloudtracer/SKILL.md`: Agent skill definition
+
+## Commit messages and releases
+
+CloudTracer uses [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`, `test:`, `ci:`) to drive automated versioning via `release-please`.
+
+- Commits touching `extension/` bump the Chrome extension version.
+- Commits touching other paths bump the `cloudtracer` npm package version.
+- `docs:`, `chore:`, `test:`, and `ci:` commits do not trigger a version bump.
+
+Keep your pull request title in Conventional Commit format so squash merges generate clean changelogs. See [RELEASING.md](RELEASING.md) for details.
+
+## Licensing
+
+CloudTracer is licensed under the [Apache License 2.0](LICENSE). No separate Contributor License Agreement (CLA) is required: per Section 5 of the Apache 2.0 license, any contribution intentionally submitted for inclusion in this repository is licensed under the same terms as the project.

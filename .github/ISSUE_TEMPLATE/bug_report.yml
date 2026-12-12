@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a bug in the CLI, library, Chrome extension, web scanner, or agent skill
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. If this is a security vulnerability, do not open a public issue; use [GitHub Private Vulnerability Reporting](https://github.com/timothyjordan/cloudtracer/security/advisories/new) instead.
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface
+      options:
+        - CLI (`cloudtracer`)
+        - npm library
+        - Chrome extension
+        - Public web scanner (`cloudtracer.dev`)
+        - Agent skill
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version and environment
+      description: CloudTracer version, Node.js or Chrome version, and OS
+      placeholder: "cloudtracer 0.2.1, Node 22.14, macOS 15"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Command, scanned domain (if public), or steps to trigger the issue
+      placeholder: |
+        1. Run `npx cloudtracer example.com --verbose`
+        2. Observe the error below
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and output
+      description: Paste any error messages or `--verbose` output (remove any sensitive hostnames or tokens)
+      render: text
+    validations:
+      required: true
