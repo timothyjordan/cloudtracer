@@ -2,6 +2,8 @@
 title: CloudTracer Privacy Policy
 description: What CloudTracer collects, what it does not collect, and how to turn analytics off.
 canonical: https://cloudtracer.dev/privacy.html
+doc_version: 0.2.0
+last_updated: 2026-12-11
 ---
 
 # CloudTracer Privacy Policy
@@ -161,3 +163,13 @@ analytics are configured and nothing is sent, regardless of settings.
 
 Questions or corrections:
 [github.com/timothyjordan/cloudtracer/issues](https://github.com/timothyjordan/cloudtracer/issues)
+
+## Sitemap
+
+- [Home](https://cloudtracer.dev/) ([Markdown](https://cloudtracer.dev/index.md))
+- [Try Online](https://cloudtracer.dev/scan.html) ([Markdown](https://cloudtracer.dev/scan.md))
+- [Compare Tools](https://cloudtracer.dev/compare.html) ([Markdown](https://cloudtracer.dev/compare.md))
+- [Privacy Policy](https://cloudtracer.dev/privacy.html) ([Markdown](https://cloudtracer.dev/privacy.md))
+- [Agent Guide & Glossary](https://cloudtracer.dev/AGENTS.md)
+- [llms.txt](https://cloudtracer.dev/llms.txt)
+- [Full Sitemap](https://cloudtracer.dev/sitemap.md)

@@ -2,6 +2,8 @@
 title: Compare CloudTracer Tools
 description: An honest comparison of CloudTracer's four surfaces: CLI, Chrome extension, agent skill, and web scanner.
 canonical: https://cloudtracer.dev/compare.html
+doc_version: 0.2.0
+last_updated: 2026-12-11
 ---
 
 # Compare CloudTracer tools
@@ -39,3 +41,13 @@ Install with `npx skills add timothyjordan/cloudtracer` so coding agents can inv
 ## Where the Web Scanner wins
 
 Zero install from any device at <https://cloudtracer.dev/scan.html> with shareable `?domain=example.com` links.
+
+## Sitemap
+
+- [Home](https://cloudtracer.dev/) ([Markdown](https://cloudtracer.dev/index.md))
+- [Try Online](https://cloudtracer.dev/scan.html) ([Markdown](https://cloudtracer.dev/scan.md))
+- [Compare Tools](https://cloudtracer.dev/compare.html) ([Markdown](https://cloudtracer.dev/compare.md))
+- [Privacy Policy](https://cloudtracer.dev/privacy.html) ([Markdown](https://cloudtracer.dev/privacy.md))
+- [Agent Guide & Glossary](https://cloudtracer.dev/AGENTS.md)
+- [llms.txt](https://cloudtracer.dev/llms.txt)
+- [Full Sitemap](https://cloudtracer.dev/sitemap.md)
