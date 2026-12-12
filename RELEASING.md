@@ -154,8 +154,8 @@ that commit changed a line near a version field, merging the stale PR can
 revert the edit (this nearly happened on 2026-11-07 after PR #23 edited
 `extension/manifest.json` in a `docs:` commit).
 
-Before merging a release PR, verify that the release branch parent matches
-current `main`:
+Before merging a release PR, check whether the release branch parent still
+matches `main` and whether any release-managed file changed since it was cut:
 
 ```sh
 git fetch origin
@@ -163,7 +163,17 @@ git rev-parse --short origin/main
 git rev-parse --short origin/release-please--branches--main^
 ```
 
-If the two hashes differ, recover before merging:
+A hash mismatch is expected after unrelated `docs:`, `chore:`, `ci:`, or
+`test:` commits and is harmless on its own. If the hashes differ, check
+whether any release-managed file changed between them:
+
+```sh
+git diff --name-only origin/release-please--branches--main^..origin/main -- \
+  package.json package-lock.json CHANGELOG.md .release-please-manifest.json \
+  extension/package.json extension/manifest.json extension/CHANGELOG.md
+```
+
+If that command prints any file, recover before merging:
 
 1. Close the open release PR.
 2. Delete the `release-please--branches--main` branch on GitHub.
