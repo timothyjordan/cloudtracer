@@ -58,7 +58,8 @@ Bring `timothyjordan/cloudtracer` to 100% GitHub Community Profile compliance an
 
 ### 4. GitHub Repository Security and Protection Settings
 
-Apply via `gh api` on `timothyjordan/cloudtracer`:
+Apply and verify via `gh api` on `timothyjordan/cloudtracer`:
+- Confirm GitHub Discussions is enabled (`has_discussions: true`) so `config.yml`, `SUPPORT.md`, `CONTRIBUTING.md`, `GOVERNANCE.md`, and `README.md` links resolve without 404s.
 - Enable Private Vulnerability Reporting.
 - Enable Dependabot alerts and Dependabot security updates.
 - Enable Secret Scanning and Secret Scanning push protection.
@@ -70,4 +71,4 @@ Apply via `gh api` on `timothyjordan/cloudtracer`:
 - Validate all YAML files under `.github/` (`.github/dependabot.yml`, `.github/workflows/ci.yml`, `.github/ISSUE_TEMPLATE/*.yml`) with a YAML parser.
 - Confirm zero personal email addresses appear in `SECURITY.md` and `CODE_OF_CONDUCT.md`.
 - Run full repo checks: `npm run providers:validate`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run build:ext`, and `npm run test:unit` (including `test/pack.test.ts` asserting `LICENSE`, `NOTICE`, and `README.md` are packed).
-- Query GitHub API to confirm repository security settings and `main` ruleset are active.
+- Query GitHub API to confirm `has_discussions: true`, repository security settings, and `main` ruleset are active.
