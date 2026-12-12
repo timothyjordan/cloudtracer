@@ -32,15 +32,24 @@ export interface WorkerDeps {
   windowMs?: number;
 }
 
-const MARKDOWN_ROUTES: Record<string, { html: string; md: string }> = {
-  "/": { html: "/index.html", md: "/index.md" },
-  "/index.html": { html: "/index.html", md: "/index.md" },
-  "/privacy": { html: "/privacy.html", md: "/privacy.md" },
-  "/privacy.html": { html: "/privacy.html", md: "/privacy.md" },
-  "/compare": { html: "/compare.html", md: "/compare.md" },
-  "/compare.html": { html: "/compare.html", md: "/compare.md" },
-  "/scan": { html: "/scan.html", md: "/scan.md" },
-  "/scan.html": { html: "/scan.html", md: "/scan.md" },
+const SITE_ORIGIN = "https://cloudtracer.dev";
+
+const MARKDOWN_ROUTES: Record<string, { html: string; md: string; canonical: string }> = {
+  "/": { html: "/index.html", md: "/index.md", canonical: `${SITE_ORIGIN}/` },
+  "/index.html": { html: "/index.html", md: "/index.md", canonical: `${SITE_ORIGIN}/` },
+  "/privacy": { html: "/privacy.html", md: "/privacy.md", canonical: `${SITE_ORIGIN}/privacy.html` },
+  "/privacy.html": { html: "/privacy.html", md: "/privacy.md", canonical: `${SITE_ORIGIN}/privacy.html` },
+  "/compare": { html: "/compare.html", md: "/compare.md", canonical: `${SITE_ORIGIN}/compare.html` },
+  "/compare.html": { html: "/compare.html", md: "/compare.md", canonical: `${SITE_ORIGIN}/compare.html` },
+  "/scan": { html: "/scan.html", md: "/scan.md", canonical: `${SITE_ORIGIN}/scan.html` },
+  "/scan.html": { html: "/scan.html", md: "/scan.md", canonical: `${SITE_ORIGIN}/scan.html` },
+};
+
+const MARKDOWN_CANONICAL: Record<string, string> = {
+  "/index.md": `${SITE_ORIGIN}/`,
+  "/privacy.md": `${SITE_ORIGIN}/privacy.html`,
+  "/compare.md": `${SITE_ORIGIN}/compare.html`,
+  "/scan.md": `${SITE_ORIGIN}/scan.html`,
 };
 
 const BLOCKED_SUFFIXES = [
@@ -220,7 +229,7 @@ export function prefersMarkdown(acceptHeader: string | null): boolean {
 function applyStandardHeaders(
   headers: Headers,
   pathname: string,
-  route?: { html: string; md: string },
+  route?: { html: string; md: string; canonical: string },
   isMarkdown = false,
 ): void {
   headers.set("X-Content-Type-Options", "nosniff");
@@ -231,15 +240,26 @@ function applyStandardHeaders(
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
   }
 
+  const mdCanonical = route?.canonical ?? MARKDOWN_CANONICAL[pathname];
+
   if (route) {
     headers.set("Vary", "Accept");
     const links = [
       '</.well-known/agent-skills/index.json>; rel="agent-skills"',
       '</AGENTS.md>; rel="describedby"; type="text/markdown"',
     ];
-    if (!isMarkdown) {
+    if (isMarkdown) {
+      links.unshift(`<${route.canonical}>; rel="canonical"`);
+    } else {
       links.unshift(`<${route.md}>; rel="alternate"; type="text/markdown"`);
     }
+    headers.set("Link", links.join(", "));
+  } else if (mdCanonical) {
+    const links = [
+      `<${mdCanonical}>; rel="canonical"`,
+      '</.well-known/agent-skills/index.json>; rel="agent-skills"',
+      '</AGENTS.md>; rel="describedby"; type="text/markdown"',
+    ];
     headers.set("Link", links.join(", "));
   }
 

@@ -52,6 +52,10 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     "/index.md": { body: "# CloudTracer", contentType: "text/plain" },
     "/compare.html": { body: "<html>compare</html>", contentType: "text/html; charset=utf-8" },
     "/compare.md": { body: "# Compare", contentType: "text/plain" },
+    "/scan.html": { body: "<html>scan</html>", contentType: "text/html; charset=utf-8" },
+    "/scan.md": { body: "# Scan", contentType: "text/plain" },
+    "/privacy.html": { body: "<html>privacy</html>", contentType: "text/html; charset=utf-8" },
+    "/privacy.md": { body: "# Privacy", contentType: "text/plain" },
     "/fonts/inter.woff2": { body: "font", contentType: "font/woff2" },
   });
 
@@ -81,7 +85,7 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     expect(res.headers.get("Link")).toContain('</.well-known/agent-skills/index.json>; rel="agent-skills"');
   });
 
-  it("negotiates Accept: text/markdown on canonical routes", async () => {
+  it("negotiates Accept: text/markdown on canonical routes with canonical Link header", async () => {
     const res = await handleRequest(
       new Request("https://cloudtracer.dev/compare", {
         headers: { Accept: "text/markdown, text/html;q=0.5" },
@@ -92,7 +96,26 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
     expect(res.headers.get("Vary")).toBe("Accept");
+    expect(res.headers.get("Link")).toContain('<https://cloudtracer.dev/compare.html>; rel="canonical"');
     expect(await res.text()).toBe("# Compare");
+  });
+
+  it("sends canonical Link headers on direct .md mirror requests", async () => {
+    const cases: Array<[string, string]> = [
+      ["/index.md", "https://cloudtracer.dev/"],
+      ["/compare.md", "https://cloudtracer.dev/compare.html"],
+      ["/scan.md", "https://cloudtracer.dev/scan.html"],
+      ["/privacy.md", "https://cloudtracer.dev/privacy.html"],
+    ];
+
+    for (const [mdPath, canonicalUrl] of cases) {
+      const res = await handleRequest(new Request(`https://cloudtracer.dev${mdPath}`), env);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+      expect(res.headers.get("Link")).toContain(`<${canonicalUrl}>; rel="canonical"`);
+      expect(res.headers.get("Link")).toContain('</.well-known/agent-skills/index.json>; rel="agent-skills"');
+      expect(res.headers.get("Link")).toContain('</AGENTS.md>; rel="describedby"; type="text/markdown"');
+    }
   });
 
   it("sets immutable cache headers on self-hosted fonts", async () => {
