@@ -9,13 +9,15 @@
  *   4. The visitor opted out via the /privacy.html toggle
  *      (localStorage["cloudtracer:ga-opt-out"] === "1").
  *
- * Query strings are stripped from page_location and same-origin referrers on
- * every event so `?domain=<host>` from the public web scanner is never sent to
- * Google Analytics.
+ * Query strings are stripped from page_location and same-origin referrers via
+ * a persistent `gtag("set", ...)` call (refreshed around `history.replaceState`
+ * in scanner.js) and on every custom event, so `?domain=<host>` from the public
+ * web scanner is never sent to Google Analytics.
  */
 (() => {
   const GA4_MEASUREMENT_ID = "G-YQMKQ9JJF1";
   const OPT_OUT_KEY = "cloudtracer:ga-opt-out";
+  const GA_DISABLE_KEY = "ga-disable-" + GA4_MEASUREMENT_ID;
   const PRODUCTION_HOSTS = new Set(["cloudtracer.dev", "www.cloudtracer.dev"]);
 
   function categorizeSection(pathname) {
@@ -86,6 +88,20 @@
     return true;
   }
 
+  function isDisabledRuntime() {
+    return typeof window !== "undefined" && window[GA_DISABLE_KEY] === true;
+  }
+
+  function syncPageLocation() {
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    if (isDisabledRuntime() || typeof window.gtag !== "function") return;
+    const loc = window.location;
+    window.gtag("set", {
+      page_location: sanitizePageLocation(loc),
+      page_referrer: sanitizePageReferrer(document.referrer, loc && loc.origin),
+    });
+  }
+
   function initPrivacyToggle() {
     if (typeof document === "undefined") return;
     const btn = document.getElementById("ga-opt-out-toggle");
@@ -101,7 +117,7 @@
         : "Disable analytics on this site";
       btn.setAttribute("aria-pressed", disabled ? "true" : "false");
       status.textContent = disabled
-        ? "Analytics is disabled on this site. Reload to confirm no Google Analytics script loads."
+        ? "Analytics is disabled on this site immediately. Future page loads will not load Google Analytics."
         : "Analytics is enabled on this site unless your browser sends Do Not Track.";
     }
 
@@ -110,8 +126,12 @@
         if (!storage) throw new Error("localStorage unavailable");
         if (isOptedOut(storage)) {
           storage.removeItem(OPT_OUT_KEY);
+          if (typeof window !== "undefined") window[GA_DISABLE_KEY] = false;
         } else {
           storage.setItem(OPT_OUT_KEY, "1");
+          // Google's documented kill switch stops all further hits from an
+          // already-loaded gtag.js immediately without requiring a reload.
+          if (typeof window !== "undefined") window[GA_DISABLE_KEY] = true;
         }
       } catch {
         status.textContent =
@@ -127,14 +147,21 @@
   function initAnalytics() {
     if (typeof window === "undefined" || typeof document === "undefined") return;
 
+    window.cloudtracerSyncPageLocation = syncPageLocation;
     window.cloudtracerTrack = function (name, params) {
-      if (typeof window.gtag !== "function") return;
+      if (isDisabledRuntime() || typeof window.gtag !== "function") return;
       const loc = window.location;
+      const cleanLocation = sanitizePageLocation(loc);
+      const cleanReferrer = sanitizePageReferrer(document.referrer, loc && loc.origin);
+      window.gtag("set", {
+        page_location: cleanLocation,
+        page_referrer: cleanReferrer,
+      });
       const payload = {
         surface: "web",
         ...(params || {}),
-        page_location: sanitizePageLocation(loc),
-        page_referrer: sanitizePageReferrer(document.referrer, loc && loc.origin),
+        page_location: cleanLocation,
+        page_referrer: cleanReferrer,
       };
       window.gtag("event", name, payload);
     };
@@ -150,8 +177,11 @@
         storage,
       })
     ) {
+      window[GA_DISABLE_KEY] = true;
       return;
     }
+
+    window[GA_DISABLE_KEY] = false;
 
     const script = document.createElement("script");
     script.async = true;
@@ -170,6 +200,12 @@
     const cleanReferrer = sanitizePageReferrer(document.referrer, loc && loc.origin);
 
     gtag("js", new Date());
+    // Persistent override ensures automatic Enhanced Measurement events
+    // (scroll, engagement, history changes) never read ?domain= from location.
+    gtag("set", {
+      page_location: cleanLocation,
+      page_referrer: cleanReferrer,
+    });
     gtag("config", GA4_MEASUREMENT_ID, {
       anonymize_ip: true,
       allow_google_signals: false,
@@ -187,6 +223,7 @@
     });
 
     document.addEventListener("click", (event) => {
+      if (isDisabledRuntime()) return;
       const target = event && event.target;
       const link = target && target.closest ? target.closest("a[href]") : null;
       if (!link) return;
@@ -208,11 +245,13 @@
   globalThis.__cloudtracerAnalytics = {
     GA4_MEASUREMENT_ID,
     OPT_OUT_KEY,
+    GA_DISABLE_KEY,
     categorizeSection,
     classifyOutboundDestination,
     sanitizePageLocation,
     sanitizePageReferrer,
     shouldLoadAnalytics,
+    syncPageLocation,
     initAnalytics,
     initPrivacyToggle,
   };

@@ -142,7 +142,16 @@ describe("docs/analytics.js", () => {
       "https://www.googletagmanager.com/gtag/js?id=G-YQMKQ9JJF1",
     );
 
-    const configCall = env.calls.find((c) => c[0] === "config");
+    const setIdx = env.calls.findIndex((c) => c[0] === "set");
+    const configIdx = env.calls.findIndex((c) => c[0] === "config");
+    expect(setIdx).toBeGreaterThanOrEqual(0);
+    expect(configIdx).toBeGreaterThan(setIdx);
+    expect(env.calls[setIdx][1]).toEqual({
+      page_location: "https://cloudtracer.dev/scan.html",
+      page_referrer: "https://cloudtracer.dev/",
+    });
+
+    const configCall = env.calls[configIdx];
     expect(configCall).toBeDefined();
     expect(configCall![1]).toBe("G-YQMKQ9JJF1");
     expect(configCall![2]).toEqual({
@@ -252,10 +261,18 @@ describe("docs/analytics.js", () => {
     ]);
   });
 
-  it("strips updated ?domain= query strings on cloudtracerTrack calls after replaceState", () => {
+  it("strips updated ?domain= query strings on syncPageLocation and cloudtracerTrack after replaceState", () => {
     const env = runAnalyticsScript({ href: "https://cloudtracer.dev/" });
     env.setHref("https://cloudtracer.dev/?domain=private-target.example");
+    (env.windowObj.cloudtracerSyncPageLocation as () => void)();
     env.track("web_scan_completed", { duration: "1-3s", resolved_count: 7 });
+
+    const setCalls = env.calls.filter((c) => c[0] === "set");
+    expect(setCalls.length).toBeGreaterThanOrEqual(2);
+    expect(setCalls[setCalls.length - 1][1]).toEqual({
+      page_location: "https://cloudtracer.dev/",
+      page_referrer: "",
+    });
 
     const scanCall = env.calls.find((c) => c[0] === "event" && c[1] === "web_scan_completed");
     expect(scanCall).toBeDefined();
@@ -265,10 +282,10 @@ describe("docs/analytics.js", () => {
       resolved_count: 7,
       page_location: "https://cloudtracer.dev/",
     });
-    expect(JSON.stringify(scanCall)).not.toContain("private-target.example");
+    expect(JSON.stringify(env.calls)).not.toContain("private-target.example");
   });
 
-  it("wires the in-page opt-out toggle on privacy.html", () => {
+  it("wires the in-page opt-out toggle and immediately halts further GA4 hits via ga-disable", () => {
     const env = runAnalyticsScript({
       href: "https://cloudtracer.dev/privacy.html",
       includeToggle: true,
@@ -276,15 +293,25 @@ describe("docs/analytics.js", () => {
     expect(env.toggleBtn).not.toBeNull();
     expect(env.toggleBtn!.textContent).toBe("Disable analytics on this site");
     expect(env.toggleBtn!.getAttribute("aria-pressed")).toBe("false");
+    expect(env.windowObj["ga-disable-G-YQMKQ9JJF1"]).toBe(false);
 
     env.toggleBtn!.click();
     expect(env.store["cloudtracer:ga-opt-out"]).toBe("1");
+    expect(env.windowObj["ga-disable-G-YQMKQ9JJF1"]).toBe(true);
     expect(env.toggleBtn!.textContent).toBe("Enable analytics on this site");
     expect(env.toggleBtn!.getAttribute("aria-pressed")).toBe("true");
     expect(env.statusEl!.textContent).toContain("disabled");
 
+    const countBefore = env.calls.length;
+    env.track("web_scan_completed", { duration: "<1s", resolved_count: 8 });
+    const anchor = { getAttribute: (k: string) => (k === "href" ? "https://github.com/timothyjordan/cloudtracer" : null) };
+    const target = { closest: (sel: string) => (sel === "a[href]" ? anchor : null) };
+    for (const h of env.docListeners.click ?? []) h({ target });
+    expect(env.calls.length).toBe(countBefore);
+
     env.toggleBtn!.click();
     expect(env.store["cloudtracer:ga-opt-out"]).toBeUndefined();
+    expect(env.windowObj["ga-disable-G-YQMKQ9JJF1"]).toBe(false);
     expect(env.toggleBtn!.textContent).toBe("Disable analytics on this site");
     expect(env.toggleBtn!.getAttribute("aria-pressed")).toBe("false");
   });

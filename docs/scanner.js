@@ -209,7 +209,13 @@
 
     const nextUrl = new URL(window.location.href);
     nextUrl.searchParams.set("domain", domain);
+    try {
+      window.cloudtracerSyncPageLocation?.();
+    } catch {}
     window.history.replaceState({}, "", nextUrl.toString());
+    try {
+      window.cloudtracerSyncPageLocation?.();
+    } catch {}
 
     let errorClass = "other";
     try {
