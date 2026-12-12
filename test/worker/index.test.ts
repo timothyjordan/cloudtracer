@@ -48,13 +48,13 @@ function createMemoryCache(): CacheLike {
 
 describe("Cloudflare Worker (cloudtracer.dev)", () => {
   const env = createMockEnv({
-    "/index.html": { body: "<html>home</html>", contentType: "text/html; charset=utf-8" },
+    "/index.html": { body: "<html>home</html>", contentType: "text/html" },
     "/index.md": { body: "# CloudTracer", contentType: "text/plain" },
-    "/compare.html": { body: "<html>compare</html>", contentType: "text/html; charset=utf-8" },
+    "/compare.html": { body: "<html>compare</html>", contentType: "text/html" },
     "/compare.md": { body: "# Compare", contentType: "text/plain" },
-    "/scan.html": { body: "<html>scan</html>", contentType: "text/html; charset=utf-8" },
+    "/scan.html": { body: "<html>scan</html>", contentType: "text/html" },
     "/scan.md": { body: "# Scan", contentType: "text/plain" },
-    "/privacy.html": { body: "<html>privacy</html>", contentType: "text/html; charset=utf-8" },
+    "/privacy.html": { body: "<html>privacy</html>", contentType: "text/html" },
     "/privacy.md": { body: "# Privacy", contentType: "text/plain" },
     "/fonts/inter.woff2": { body: "font", contentType: "font/woff2" },
   });
@@ -69,7 +69,7 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     expect(config.assets?.html_handling).toBe("none");
   });
 
-  it("serves HTML by default with Link, Vary, and security headers", async () => {
+  it("serves HTML by default with Link, Vary, charset, and security headers", async () => {
     const res = await handleRequest(
       new Request("https://cloudtracer.dev/", {
         headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
@@ -78,6 +78,7 @@ describe("Cloudflare Worker (cloudtracer.dev)", () => {
     );
 
     expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
     expect(await res.text()).toBe("<html>home</html>");
     expect(res.headers.get("Vary")).toBe("Accept");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
