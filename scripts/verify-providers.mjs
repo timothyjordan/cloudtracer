@@ -87,7 +87,8 @@ export function evaluateProviderResult(provider, domainScans) {
     if (expectedLayers.includes("hosting")) {
       if (
         r.hosting?.provider?.name === provider.name ||
-        r.hosting?.platform?.name === provider.name
+        r.hosting?.platform?.name === provider.name ||
+        (provider.hosting?.is_cdn_edge && r.hosting?.behindCdn === provider.name)
       ) {
         matchedLayers.add("hosting");
         domainMatched.push("hosting");
