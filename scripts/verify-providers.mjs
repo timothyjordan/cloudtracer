@@ -47,6 +47,9 @@ export function evaluateProviderResult(provider, domainScans) {
   const timedOutLayers = new Set();
   const newSignals = [];
   const domainDetails = [];
+  const cdnOnlyHostingAsns = [];
+  let hostingMatchedDirectly = false;
+  let hostingMatchedViaCdn = false;
   let succeededScans = 0;
 
   for (const entry of domainScans) {
@@ -85,13 +88,31 @@ export function evaluateProviderResult(provider, domainScans) {
     }
 
     if (expectedLayers.includes("hosting")) {
-      if (
+      const directHostingMatch =
         r.hosting?.provider?.name === provider.name ||
-        r.hosting?.platform?.name === provider.name ||
-        (provider.hosting?.is_cdn_edge && r.hosting?.behindCdn === provider.name)
-      ) {
+        r.hosting?.platform?.name === provider.name;
+      const cdnEdgeHostingMatch =
+        Boolean(provider.hosting?.is_cdn_edge) &&
+        r.hosting?.behindCdn === provider.name;
+
+      if (directHostingMatch || cdnEdgeHostingMatch) {
         matchedLayers.add("hosting");
         domainMatched.push("hosting");
+        if (directHostingMatch) {
+          hostingMatchedDirectly = true;
+        } else {
+          hostingMatchedViaCdn = true;
+          if (
+            r.hosting?.asn &&
+            !cdnOnlyHostingAsns.some((a) => a.asn === r.hosting.asn.number)
+          ) {
+            cdnOnlyHostingAsns.push({
+              domain: entry.domain,
+              asn: r.hosting.asn.number,
+              asnName: r.hosting.asn.name,
+            });
+          }
+        }
       } else if (isTimedOut && (r.hosting === undefined || r.cdn === undefined)) {
         timedOutLayers.add("hosting");
       }
@@ -175,6 +196,7 @@ export function evaluateProviderResult(provider, domainScans) {
   const missed = expectedLayers.filter(
     (l) => !matchedLayers.has(l) && !timedOutLayers.has(l),
   );
+  const hostingViaCdnOnly = hostingMatchedViaCdn && !hostingMatchedDirectly;
 
   let status;
   if (succeededScans === 0 || (matched.length === 0 && inconclusive.length === 0)) {
@@ -196,6 +218,14 @@ export function evaluateProviderResult(provider, domainScans) {
     matchedLayers: matched,
     missedLayers: missed,
     ...(inconclusive.length > 0 ? { timedOutLayers: inconclusive } : {}),
+    ...(hostingViaCdnOnly
+      ? {
+          hostingViaCdnOnly: true,
+          ...(cdnOnlyHostingAsns.length > 0
+            ? { observedCdnEdgeAsns: cdnOnlyHostingAsns }
+            : {}),
+        }
+      : {}),
     newSignals,
     domains: domainDetails,
   };
@@ -231,26 +261,40 @@ export function formatDriftMarkdown(report) {
   const flagged = report.providers.filter((p) => p.status !== "passing");
   if (flagged.length === 0) {
     lines.push("All verified providers are passing with no detected drift.");
-    return lines.join("\n") + "\n";
+  } else {
+    lines.push("## Flagged Providers", "");
+    lines.push("| Provider | Status | Matched | Missed | New Signals |");
+    lines.push("| --- | --- | --- | --- | --- |");
+    for (const p of flagged) {
+      const sigs = p.newSignals
+        .map((s) => (s.type === "unrecorded_asn" ? `AS${s.asn} (${s.asnName})` : s.key))
+        .join(", ");
+      const missedText = [
+        p.missedLayers.join(", "),
+        p.timedOutLayers?.length ? `timed out: ${p.timedOutLayers.join(", ")}` : "",
+      ]
+        .filter(Boolean)
+        .join("; ");
+      lines.push(
+        `| \`${p.id}\` (${p.name}) | **${p.status}** | ${p.matchedLayers.join(", ") || "none"} | ${missedText || "none"} | ${sigs || "none"} |`,
+      );
+    }
   }
 
-  lines.push("## Flagged Providers", "");
-  lines.push("| Provider | Status | Matched | Missed | New Signals |");
-  lines.push("| --- | --- | --- | --- | --- |");
-  for (const p of flagged) {
-    const sigs = p.newSignals
-      .map((s) => (s.type === "unrecorded_asn" ? `AS${s.asn} (${s.asnName})` : s.key))
-      .join(", ");
-    const missedText = [
-      p.missedLayers.join(", "),
-      p.timedOutLayers?.length ? `timed out: ${p.timedOutLayers.join(", ")}` : "",
-    ]
-      .filter(Boolean)
-      .join("; ");
-    lines.push(
-      `| \`${p.id}\` (${p.name}) | **${p.status}** | ${p.matchedLayers.join(", ") || "none"} | ${missedText || "none"} | ${sigs || "none"} |`,
-    );
+  const cdnOnlyHosting = report.providers.filter((p) => p.hostingViaCdnOnly);
+  if (cdnOnlyHosting.length > 0) {
+    lines.push("", "## Informational Notes", "");
+    for (const p of cdnOnlyHosting) {
+      const asns = (p.observedCdnEdgeAsns ?? [])
+        .map((a) => `AS${a.asn} (${a.asnName})`)
+        .join(", ");
+      const asnSuffix = asns ? ` (observed: ${asns})` : "";
+      lines.push(
+        `- \`${p.id}\` (${p.name}): \`hosting\` matched only via CDN edge (\`behindCdn\`); declared hosting ASN/IP not observed${asnSuffix}.`,
+      );
+    }
   }
+
   lines.push("");
   return lines.join("\n");
 }

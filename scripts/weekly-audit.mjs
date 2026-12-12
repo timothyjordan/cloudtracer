@@ -288,17 +288,31 @@ export function formatAuditMarkdown(report) {
 
   if (report.findings.length === 0) {
     lines.push("No issues detected. All audited benchmarks and providers are passing.");
-    return lines.join("\n") + "\n";
+  } else {
+    lines.push("## Findings", "");
+    lines.push("| Key | Category | Severity | Summary |");
+    lines.push("| --- | --- | --- | --- |");
+    for (const f of report.findings) {
+      lines.push(
+        `| \`${f.key}\` | ${f.category} | **${f.severity}** | ${f.summary.replace(/\|/g, "\\|")} |`,
+      );
+    }
   }
 
-  lines.push("## Findings", "");
-  lines.push("| Key | Category | Severity | Summary |");
-  lines.push("| --- | --- | --- | --- |");
-  for (const f of report.findings) {
-    lines.push(
-      `| \`${f.key}\` | ${f.category} | **${f.severity}** | ${f.summary.replace(/\|/g, "\\|")} |`,
-    );
+  const cdnOnlyHosting = (report.providers ?? []).filter((p) => p.hostingViaCdnOnly);
+  if (cdnOnlyHosting.length > 0) {
+    lines.push("", "## Informational Notes", "");
+    for (const p of cdnOnlyHosting) {
+      const asns = (p.observedCdnEdgeAsns ?? [])
+        .map((a) => `AS${a.asn} (${a.asnName})`)
+        .join(", ");
+      const asnSuffix = asns ? ` (observed: ${asns})` : "";
+      lines.push(
+        `- \`${p.id}\` (${p.name}): \`hosting\` matched only via CDN edge (\`behindCdn\`); declared hosting ASN/IP not observed${asnSuffix}.`,
+      );
+    }
   }
+
   lines.push("");
   return lines.join("\n");
 }

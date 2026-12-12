@@ -170,6 +170,83 @@ describe("verify-providers harness", () => {
     expect(res.matchedLayers).toEqual(["dns", "cdn", "hosting"]);
     expect(res.missedLayers).toEqual([]);
     expect(res.newSignals).toEqual([]);
+    expect(res.hostingViaCdnOnly).toBe(true);
+    expect(res.observedCdnEdgeAsns).toEqual([
+      { domain: "bunny.net", asn: 60068, asnName: "CDN77 Datacamp Limited" },
+    ]);
+  });
+
+  it("emits a visible hostingViaCdnOnly signal in JSON and Markdown when a CDN-edge provider's declared ASN never appears, and clears it when any domain matches directly", () => {
+    const cdnEdgeProvider = {
+      id: "cloudflare",
+      name: "Cloudflare",
+      dns: { patterns: ["*.ns.cloudflare.com"] },
+      cdn: { headers: { "CF-Ray": "*" }, is_cdn_edge: true },
+      hosting: { asns: [13335], is_cdn_edge: true },
+    };
+
+    const cdnOnlyScan = {
+      domain: "edge-only.example",
+      result: {
+        domain: "edge-only.example",
+        scannedAt: "2026-12-08T03:58:00Z",
+        dns: {
+          nameservers: ["art.ns.cloudflare.com"],
+          provider: { name: "Cloudflare", confidence: "high" },
+        },
+        cdn: {
+          providers: [
+            { provider: { name: "Cloudflare", confidence: "high" }, evidence: ["Header: cf-ray"] },
+          ],
+        },
+        hosting: {
+          ipAddresses: { v4: ["198.51.100.10"], v6: [] },
+          asn: { number: 64512, name: "UNDECLARED-EDGE-ASN" },
+          behindCdn: "Cloudflare",
+        },
+      },
+    };
+
+    const cdnOnlyRes = evaluateProviderResult(cdnEdgeProvider, [cdnOnlyScan]);
+    expect(cdnOnlyRes.status).toBe("passing");
+    expect(cdnOnlyRes.hostingViaCdnOnly).toBe(true);
+    expect(cdnOnlyRes.observedCdnEdgeAsns).toEqual([
+      { domain: "edge-only.example", asn: 64512, asnName: "UNDECLARED-EDGE-ASN" },
+    ]);
+
+    const md = formatDriftMarkdown(summarizeReport([cdnOnlyRes], "2026-12-08T03:58:00Z"));
+    expect(md).toContain("## Informational Notes");
+    expect(md).toContain("`cloudflare` (Cloudflare)");
+    expect(md).toContain("AS64512 (UNDECLARED-EDGE-ASN)");
+
+    const mixedRes = evaluateProviderResult(cdnEdgeProvider, [
+      cdnOnlyScan,
+      {
+        domain: "direct.example",
+        result: {
+          domain: "direct.example",
+          scannedAt: "2026-12-08T03:58:00Z",
+          dns: {
+            nameservers: ["art.ns.cloudflare.com"],
+            provider: { name: "Cloudflare", confidence: "high" },
+          },
+          cdn: {
+            providers: [
+              { provider: { name: "Cloudflare", confidence: "high" }, evidence: ["Header: cf-ray"] },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["104.16.132.229"], v6: [] },
+            asn: { number: 13335, name: "CLOUDFLARENET" },
+            provider: { name: "Cloudflare", confidence: "high" },
+            behindCdn: "Cloudflare",
+          },
+        },
+      },
+    ]);
+    expect(mixedRes.status).toBe("passing");
+    expect(mixedRes.hostingViaCdnOnly).toBeUndefined();
+    expect(mixedRes.observedCdnEdgeAsns).toBeUndefined();
   });
 
   it("marks a hosting.is_cdn_edge provider as degraded when neither hosting.provider nor behindCdn matches", () => {
