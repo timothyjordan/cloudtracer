@@ -1,6 +1,6 @@
 ---
 name: cloudtracer
-description: Use when the user wants to know what cloud providers, infrastructure, and third-party services a website depends on — audit your own stack, vet a vendor, or map a competitor's infrastructure. Runs the read-only CloudTracer CLI against a domain and reports registrar, DNS, CDN/WAF, hosting/ASN, SSL/TLS, performance timings, email posture, and embedded third-party services as one tree. Read-only: it scans and reports, it never changes the target site or your project.
+description: "Use when the user wants to know what cloud providers, infrastructure, and third-party services a website depends on (audit your own stack, vet a vendor, or map a competitor's infrastructure). Runs the read-only CloudTracer CLI against a domain and reports registrar, DNS, CDN/WAF, hosting/ASN, SSL/TLS, performance timings, email posture, and embedded third-party services as one tree. Read-only: it scans and reports, it never changes the target site or your project."
 license: Apache-2.0
 compatibility: Requires Node.js 22+ for `npx`, network access to reach the target domain, and shell access. Works with any coding agent that supports the agentskills.io spec (Claude Code, Codex, Cursor, OpenCode, etc.).
 metadata:
@@ -11,14 +11,14 @@ metadata:
 allowed-tools: Bash(npx:*) Bash(cloudtracer:*) Read
 ---
 
-# CloudTracer — map a website's cloud stack
+# CloudTracer: map a website's cloud stack
 
 Scan a domain with the open-source [CloudTracer](https://cloudtracer.dev) CLI and report every
 cloud provider, CDN, registrar, hosting platform, and third-party service it depends on.
 
 CloudTracer runs eight scanners in parallel and prints the result as a single tree:
 **Registration, DNS, CDN/WAF, Hosting, SSL/TLS, Performance, Email, and Third-Party Services.**
-It is **read-only** — it inspects public DNS, RDAP/WHOIS, TLS certificates, HTTP headers, and the
+It is **read-only**: it inspects public DNS, RDAP/WHOIS, TLS certificates, HTTP headers, and the
 rendered HTML of the target. It never modifies the target site, and it never edits your project.
 
 ## When to use
@@ -34,8 +34,8 @@ Use this skill when the user says any of:
 
 Don't use this skill for:
 
-- Changing, deploying, or configuring infrastructure — CloudTracer only reports, it doesn't act.
-- Agent-readability / `llms.txt` / `AGENTS.md` scoring — that's a different tool (a14y).
+- Changing, deploying, or configuring infrastructure: CloudTracer only reports, it doesn't act.
+- Agent-readability / `llms.txt` / `AGENTS.md` scoring: that's a different tool (a14y).
 - Scanning hosts you are not authorized to inspect beyond what is publicly observable.
 
 ## Workflow
@@ -45,7 +45,7 @@ Don't use this skill for:
 CloudTracer takes a bare domain (it strips a leading `https://`/`http://`, any path, and a
 `:port`, so a full URL also works). If the user gave a URL, reduce it to the registrable domain
 (e.g. `https://shop.example.com/cart` → `shop.example.com`). If no target is given, ask which
-domain to scan — don't guess.
+domain to scan. Don't guess.
 
 ### 2. Run the scan
 
@@ -64,28 +64,28 @@ npx cloudtracer <domain> --json     # or --yaml, or --markdown (with a Mermaid d
 
 Useful flags:
 
-- `--json` / `--yaml` / `--markdown` — machine-readable output (default is a colorized tree).
-- `--timeout <ms>` — per-scanner timeout in milliseconds (default `10000`); raise it for slow hosts.
-- `--verbose` — stream debug information while scanning.
+- `--json` / `--yaml` / `--markdown`: machine-readable output (default is a colorized tree).
+- `--timeout <ms>`: per-scanner timeout in milliseconds (default `10000`); raise it for slow hosts.
+- `--verbose`: stream debug information while scanning.
 
-Capture stdout — that's the report you'll interpret in the next step.
+Capture stdout. That's the report you'll interpret in the next step.
 
 ### 3. Interpret the result
 
 Summarize the eight sections, preserving CloudTracer's structure. Lead with what the user asked
 about, then give the rest as supporting context:
 
-- **Registration** — registrar, registration/expiration dates (RDAP, WHOIS fallback).
-- **DNS** — authoritative nameservers and the provider behind them.
-- **CDN/WAF** — CDN and firewall inferred from headers and CNAMEs.
-- **Hosting** — IPv4/IPv6, ASN, and the hosting platform.
-- **SSL/TLS** — certificate issuer, protocol version, SANs, days to expiry.
-- **Performance** — DNS resolution, TLS handshake, TTFB, total response time, content size.
-- **Email** — MX provider, SPF presence, DMARC presence.
-- **Third-Party Services** — analytics, marketing, and monitoring tools in the rendered HTML.
+- **Registration:** registrar, registration/expiration dates (RDAP, WHOIS fallback).
+- **DNS:** authoritative nameservers and the provider behind them.
+- **CDN/WAF:** CDN and firewall inferred from headers and CNAMEs.
+- **Hosting:** IPv4/IPv6, ASN, and the hosting platform.
+- **SSL/TLS:** certificate issuer, protocol version, SANs, days to expiry.
+- **Performance:** DNS resolution, TLS handshake, TTFB, total response time, content size.
+- **Email:** MX provider, SPF presence, DMARC presence.
+- **Third-Party Services:** analytics, marketing, and monitoring tools in the rendered HTML.
 
-When a scanner returns nothing, say so plainly ("no DMARC record found") rather than omitting it —
-absence is often the point of the audit. Cite the tool as **CloudTracer** and don't invent
+When a scanner returns nothing, say so plainly ("no DMARC record found") rather than omitting it.
+Absence is often the point of the audit. Cite the tool as **CloudTracer** and don't invent
 providers it didn't report.
 
 ## Install
@@ -160,7 +160,7 @@ Use this when auditing email authentication and spoofing exposure across one or 
 - **Treating detection as exhaustive.** Third-party detection reads the rendered HTML; scripts
   injected later or server-side calls won't appear. Say what was observed, not what is impossible.
 - **Expecting the skill to change anything.** CloudTracer is read-only. If the user wants to act on
-  the findings (migrate a CDN, add DMARC), that's normal follow-up work for the host agent — the
+  the findings (migrate a CDN, add DMARC), that's normal follow-up work for the host agent. The
   skill's job ends at the report.
 
 ## Reference

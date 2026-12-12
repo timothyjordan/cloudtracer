@@ -1,6 +1,6 @@
 # CloudTracer
 
-Scan a website and identify all the cloud providers it uses — domain registration, DNS, CDN, hosting, SSL/TLS, email, and third-party services.
+Scan a website and identify all the cloud providers it uses: domain registration, DNS, CDN, hosting, SSL/TLS, email, and third-party services.
 
 Visit the official website to try it online and learn more at [cloudtracer.dev](https://cloudtracer.dev).
 
@@ -84,6 +84,9 @@ CloudTracer does report anonymous usage analytics, on by default, which never
 include the scanned domain or your results. Turn it off with the toggle in the
 popup, or `cloudtracer telemetry off` for the CLI. See the
 [privacy policy](https://cloudtracer.dev/privacy.html).
+
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk)
+for automatic updates, or sideload a released build below.
 
 ### Install a released build
 
