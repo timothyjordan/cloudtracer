@@ -146,11 +146,12 @@ Two release-please quirks make it unsafe to merge a bot release PR blindly.
 Any commit on `main` that edits a release-managed file (`package.json`,
 `package-lock.json`, `CHANGELOG.md`, `.release-please-manifest.json`,
 `extension/package.json`, `extension/manifest.json`, or
-`extension/CHANGELOG.md`) without changing the computed versions can silently
-strand `release-please--branches--main`. Because `docs:`, `chore:`, `ci:`, and
-`test:` commits bump nothing, release-please succeeds without recreating its
-branch. If that commit changed a line near a version field, merging the stale
-PR can revert the edit (this nearly happened on 2026-11-07 after PR #23 edited
+`extension/CHANGELOG.md`) without changing the release contents (versions or
+changelog) can silently strand `release-please--branches--main`. Because
+`docs:`, `chore:`, `ci:`, and `test:` commits neither bump versions nor add
+changelog entries, release-please succeeds without recreating its branch. If
+that commit changed a line near a version field, merging the stale PR can
+revert the edit (this nearly happened on 2026-11-07 after PR #23 edited
 `extension/manifest.json` in a `docs:` commit).
 
 Before merging a release PR, verify that the release branch parent matches
