@@ -84,8 +84,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Re-run the full gate. CI already ran on the release PR, but an npm
-      # publish cannot be taken back, so it is worth ~30s to be sure.
+      # Bot-created release PRs do not run CI (GitHub marks them
+      # action_required), so this is the only gate before an irreversible
+      # npm publish. Do not remove it. See RELEASING.md.
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build

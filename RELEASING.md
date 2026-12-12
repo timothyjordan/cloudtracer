@@ -46,8 +46,10 @@ force an extension release.
    the full gate (lint, typecheck, build, build:ext, test), and runs
    `npm publish --provenance --access public`.
 
-The gate runs again here even though CI already passed on the release PR. An
-npm publish cannot be taken back, so the extra 30 seconds is worth it.
+This gate is not redundant. Bot-created release PRs do not run CI (see
+[Before merging a release PR](#before-merging-a-release-pr) below), and an npm
+publish cannot be taken back, so `publish-npm` runs the full check suite right
+before publishing. Do not remove those checks.
 
 **Auth:** npm Trusted Publishing over OIDC. There is no `NPM_TOKEN` secret.
 
@@ -134,6 +136,60 @@ tag and behaved correctly.
 
 Release notes stay editable after publication, so reviewing them is not a
 reason to reach for a draft.
+
+## Before merging a release PR
+
+Two release-please quirks make it unsafe to merge a bot release PR blindly.
+
+### Stale release branch
+
+Any commit on `main` that edits a release-managed file (`package.json`,
+`package-lock.json`, `CHANGELOG.md`, `.release-please-manifest.json`,
+`extension/package.json`, `extension/manifest.json`, or
+`extension/CHANGELOG.md`) without changing the release contents (versions or
+changelog) can silently strand `release-please--branches--main`. Because
+`docs:`, `chore:`, `ci:`, and `test:` commits neither bump versions nor add
+changelog entries, release-please succeeds without recreating its branch. If
+that commit changed a line near a version field, merging the stale PR can
+revert the edit (this nearly happened on 2026-11-07 after PR #23 edited
+`extension/manifest.json` in a `docs:` commit).
+
+Before merging a release PR, check whether the release branch parent still
+matches `main` and whether any release-managed file changed since it was cut:
+
+```sh
+git fetch origin
+git rev-parse --short origin/main
+git rev-parse --short origin/release-please--branches--main^
+```
+
+A hash mismatch is expected after unrelated `docs:`, `chore:`, `ci:`, or
+`test:` commits and is harmless on its own. If the hashes differ, check
+whether any release-managed file changed between them:
+
+```sh
+git diff --name-only origin/release-please--branches--main^..origin/main -- \
+  package.json package-lock.json CHANGELOG.md .release-please-manifest.json \
+  extension/package.json extension/manifest.json extension/CHANGELOG.md
+```
+
+If that command prints any file, recover before merging:
+
+1. Close the open release PR.
+2. Delete the `release-please--branches--main` branch on GitHub.
+3. Re-run the latest `push` run of the `Release` workflow on `main` from the
+   Actions tab (use **Re-run all jobs**, not manual `workflow_dispatch`, which
+   skips release-please).
+
+release-please will cut a fresh branch from current `main` and open a clean PR.
+
+### No CI on bot-created release PRs
+
+GitHub marks workflows on bot-created PRs as `action_required`, so CI sits
+unrun and the release commit is unverified until it lands on `main`. That is
+why `publish-npm` in `.github/workflows/release.yml` re-runs the full gate
+(lint, typecheck, build, `build:ext`, and unit tests) before calling
+`npm publish`. Keep that safety net in place.
 
 ## Escape hatch: republish one package
 
