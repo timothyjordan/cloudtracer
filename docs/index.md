@@ -3,7 +3,7 @@ title: CloudTracer: Know where any website really lives
 description: CloudTracer scans a domain and prints registrar, DNS, CDN, hosting, SSL, email, and third-party services as a single tree.
 canonical: https://cloudtracer.dev/
 doc_version: 0.2.0
-last_updated: 2026-11-30
+last_updated: 2026-12-11
 ---
 
 # CloudTracer
@@ -110,3 +110,13 @@ cloudtracer example.com --markdown > report.md
 - Agent guide: [AGENTS.md](AGENTS.md)
 - Privacy: [privacy.md](privacy.md)
 - License: Apache-2.0
+
+## Sitemap
+
+- [Home](https://cloudtracer.dev/) ([Markdown](https://cloudtracer.dev/index.md))
+- [Try Online](https://cloudtracer.dev/scan.html) ([Markdown](https://cloudtracer.dev/scan.md))
+- [Compare Tools](https://cloudtracer.dev/compare.html) ([Markdown](https://cloudtracer.dev/compare.md))
+- [Privacy Policy](https://cloudtracer.dev/privacy.html) ([Markdown](https://cloudtracer.dev/privacy.md))
+- [Agent Guide & Glossary](https://cloudtracer.dev/AGENTS.md)
+- [llms.txt](https://cloudtracer.dev/llms.txt)
+- [Full Sitemap](https://cloudtracer.dev/sitemap.md)
