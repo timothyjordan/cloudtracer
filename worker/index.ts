@@ -265,6 +265,11 @@ function applyStandardHeaders(
 
   if (isMarkdown || pathname.endsWith(".md")) {
     headers.set("Content-Type", "text/markdown; charset=utf-8");
+  } else if (
+    pathname.endsWith(".html") &&
+    headers.get("Content-Type")?.toLowerCase().startsWith("text/html")
+  ) {
+    headers.set("Content-Type", "text/html; charset=utf-8");
   }
 }
 
