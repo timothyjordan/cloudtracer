@@ -5,11 +5,11 @@
  * `chrome.*` APIs, which keeps the shared core free of browser globals. It is
  * the same arrangement the popup already uses to reach `src/browser-entry.js`.
  *
- * `__POSTHOG_KEY__` and `__POSTHOG_HOST__` are substituted by esbuild at build
- * time. Absent (a local `npm run build:ext`, a fork, a contributor build) they
- * resolve to empty strings, the core selects its noop adapter, and nothing is
- * ever sent. The `typeof` guard matters because an undefined identifier is a
- * runtime ReferenceError, not `undefined`.
+ * `__GA4_MEASUREMENT_ID__` and `__GA4_MP_API_SECRET__` are substituted by
+ * esbuild at build time. Absent (a local `npm run build:ext`, a fork, a
+ * contributor build) they resolve to empty strings, the core selects its noop
+ * adapter, and nothing is ever sent. The `typeof` guard matters because an
+ * undefined identifier is a runtime ReferenceError, not `undefined`.
  */
 
 import {
@@ -19,19 +19,23 @@ import {
   type TelemetryConfigProvider,
 } from "../../src/telemetry/index.js";
 
-declare const __POSTHOG_KEY__: string | undefined;
-declare const __POSTHOG_HOST__: string | undefined;
+declare const __GA4_MEASUREMENT_ID__: string | undefined;
+declare const __GA4_MP_API_SECRET__: string | undefined;
 
 const ENABLED_KEY = "telemetryEnabled";
 const NOTICE_KEY = "telemetryNoticeShown";
 const ID_KEY = "telemetryDistinctId";
 
-function buildKey(): string | undefined {
-  return typeof __POSTHOG_KEY__ === "string" && __POSTHOG_KEY__ ? __POSTHOG_KEY__ : undefined;
+function buildMeasurementId(): string | undefined {
+  return typeof __GA4_MEASUREMENT_ID__ === "string" && __GA4_MEASUREMENT_ID__
+    ? __GA4_MEASUREMENT_ID__
+    : undefined;
 }
 
-function buildHost(): string | undefined {
-  return typeof __POSTHOG_HOST__ === "string" && __POSTHOG_HOST__ ? __POSTHOG_HOST__ : undefined;
+function buildApiSecret(): string | undefined {
+  return typeof __GA4_MP_API_SECRET__ === "string" && __GA4_MP_API_SECRET__
+    ? __GA4_MP_API_SECRET__
+    : undefined;
 }
 
 /** Promise wrapper over the callback-style storage API. Resolves `{}` on error. */
@@ -100,6 +104,9 @@ export interface ExtensionTelemetry {
 
 export function createExtensionTelemetry(): ExtensionTelemetry {
   const provider = createBrowserConfigProvider();
-  const adapter = selectAdapter({ key: buildKey(), host: buildHost() });
+  const adapter = selectAdapter({
+    measurementId: buildMeasurementId(),
+    apiSecret: buildApiSecret(),
+  });
   return { telemetry: createTelemetry({ adapter, provider }), provider };
 }
