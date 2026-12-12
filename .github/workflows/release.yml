@@ -89,7 +89,13 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+        env:
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          GA4_MP_API_SECRET: ${{ secrets.GA4_MP_API_SECRET }}
       - run: npm run build:ext
+        env:
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          GA4_MP_API_SECRET: ${{ secrets.GA4_MP_API_SECRET }}
       # Must follow build: test/pack.test.ts asserts on `npm pack` output.
       - run: npm run test:unit
 
@@ -100,6 +106,9 @@ jobs:
       # package needs its Trusted Publisher configured once on npmjs.com,
       # pointing at this repo and this workflow filename.
       - name: Publish to npm with provenance
+        env:
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          GA4_MP_API_SECRET: ${{ secrets.GA4_MP_API_SECRET }}
         run: npm publish --provenance --access public
 
   # The Chrome extension. Not on npm: it ships as a CWS-ready .zip attached
@@ -135,7 +144,13 @@ jobs:
         run: npm ci
 
       - run: npm run build
+        env:
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          GA4_MP_API_SECRET: ${{ secrets.GA4_MP_API_SECRET }}
       - run: npm run build:ext
+        env:
+          GA4_MEASUREMENT_ID: ${{ vars.GA4_MEASUREMENT_ID }}
+          GA4_MP_API_SECRET: ${{ secrets.GA4_MP_API_SECRET }}
       - run: npm run test:unit
 
       # build:ext already ran, so no --rebuild.

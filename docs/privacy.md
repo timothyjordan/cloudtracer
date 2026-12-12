@@ -8,7 +8,7 @@ last_updated: 2026-12-11
 
 # CloudTracer Privacy Policy
 
-Last updated: 4 December 2026
+Last updated: 11 December 2026
 
 **The sites you scan and the results you get are not tracked in analytics or
 stored in a user history.** On the CLI, Chrome extension, and agent skill, scans
@@ -90,15 +90,22 @@ improving. It is **on by default** and switchable off per surface.
 
 **The Chrome extension:**
 
-- that the popup was opened, and whether the current tab was scannable at all
+- that the popup was opened
 - which of the eight cards resolved, and the same coarse duration bucket
 - which control you pressed: re-scan, copy, the link to this site, or the
   analytics toggle
 
 **This website:**
 
-- page views and referrers
+- page views, site sections, and referrers (query strings are stripped from
+  `cloudtracer.dev` URLs and internal referrers so `?domain=` parameters from
+  the web scanner are never sent)
+- outbound clicks to GitHub, npm, and the Chrome Web Store, recorded by
+  destination category only
 - which install command was copied, identified by a label rather than its text
+- anonymous web scanner activity: that a scan completed (coarse duration bucket
+  and count of resolved scanners), coarse scan error category, and JSON copy
+  clicks, never the scanned domain or results
 
 ### What is not collected
 
@@ -130,21 +137,26 @@ It is also off automatically in CI, without you doing anything.
 **Chrome extension:** the "Share anonymous usage" toggle in the popup footer,
 or "Turn off" on the notice shown the first time you open it.
 
-**This website:** the site honours your browser's Do Not Track setting.
+**This website:** the site honours your browser's Do Not Track setting and skips
+loading Google Analytics when it is set. You can also disable analytics on this
+site with the toggle on `https://cloudtracer.dev/privacy.html` (stored in
+`localStorage` on this site only), or install Google's
+[Google Analytics opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
 
 ### Who processes it
 
-Analytics is processed by [PostHog](https://posthog.com) in their United States
-region. We ask PostHog to discard IP addresses rather than store them with
-events.
+Analytics is processed by [Google Analytics 4](https://policies.google.com/privacy)
+([Google Analytics data controls](https://support.google.com/analytics/answer/6004245)).
+Google Signals and ad personalization are disabled on the property, event data
+retention is set to 14 months, and Google Analytics 4 does not log or store full
+IP addresses.
 
-On this website, PostHog is configured in cookieless mode. It stores nothing in
-cookies, local storage, or session storage, which is why you see no cookie
-banner here. Instead of an identifier, it derives a privacy-preserving hash
-server-side that rotates daily, so visitors are only distinguishable within a
-single day.
+On this website, Google Analytics sets first-party `_ga` cookies to distinguish
+visitors and sessions unless your browser sends Do Not Track or you disable
+analytics with the toggle on `/privacy.html`.
 
-The CLI and extension use a random identifier generated on your device. It is
+The CLI and Chrome extension send events directly to Google Analytics 4 via the
+Measurement Protocol using a random identifier generated on your device. It is
 not derived from your machine, your account, your network, or anything you have
 scanned, and deleting your config file or extension storage resets it.
 

@@ -12,8 +12,8 @@
  * we treat that as "do not send" rather than as consent.
  */
 
+import { createGa4MpAdapter, type FetchImpl } from "./adapters/ga4-mp.js";
 import { createNoopAdapter } from "./adapters/noop.js";
-import { createPostHogAdapter, type FetchImpl } from "./adapters/posthog.js";
 import type {
   Telemetry,
   TelemetryAdapter,
@@ -24,22 +24,21 @@ import type {
 
 export { serializeEvent } from "./serialize.js";
 export { createNoopAdapter } from "./adapters/noop.js";
-export { createPostHogAdapter } from "./adapters/posthog.js";
+export { createGa4MpAdapter } from "./adapters/ga4-mp.js";
 export type * from "./types.js";
 
 /**
- * Choose a transport from build-time config. Both a key and a host are
- * required: a key alone cannot be routed, and inferring a region would turn a
- * misconfiguration into silently discarded data.
+ * Choose a transport from build-time config. Both a measurementId and an
+ * apiSecret are required for GA4 Measurement Protocol.
  */
 export function selectAdapter(
   config: TelemetryBuildConfig,
   deps: { fetchImpl?: FetchImpl; timeoutMs?: number } = {},
 ): TelemetryAdapter {
-  if (!config.key || !config.host) return createNoopAdapter();
-  return createPostHogAdapter({
-    key: config.key,
-    host: config.host,
+  if (!config.measurementId || !config.apiSecret) return createNoopAdapter();
+  return createGa4MpAdapter({
+    measurementId: config.measurementId,
+    apiSecret: config.apiSecret,
     fetchImpl: deps.fetchImpl,
     timeoutMs: deps.timeoutMs,
   });
@@ -62,7 +61,7 @@ export function createTelemetry(deps: {
         // The `.catch` is load-bearing, not defensive noise. Without it a
         // rejecting adapter produces an unhandled rejection, which Node turns
         // into a process-level crash: telemetry would take down the scan it is
-        // supposed to be silently observing. The PostHog adapter swallows its
+        // supposed to be silently observing. The GA4 adapter swallows its
         // own failures, so this guards custom and future adapters.
         void adapter.capture(event, distinctId).catch(() => {});
       } catch {

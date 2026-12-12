@@ -54,24 +54,26 @@ deliberately an allowlist rather than a passthrough.
 
 - Calling `capture` never invokes `fetch`.
 
-## `createPostHogAdapter({ key, host, fetchImpl, timeoutMs })`
+## `createGa4MpAdapter({ measurementId, apiSecret, endpoint, debug, fetchImpl, timeoutMs, sessionId })`
 
 ### Should
 
-- POST a single event to `{host}/i/v0/e/` with a JSON body containing
-  `api_key`, `event`, `distinct_id`, and `properties`.
-- Send the `host` it was given, verbatim. It must not infer a region or rewrite
-  the host, because a US key sent to the EU endpoint is dropped silently and
-  the inverse is equally invisible.
-- Resolve, not reject, when the request fails, times out, or returns a non-2xx
-  status. A telemetry failure must never surface to the caller.
+- POST a single event batch to `{endpoint}/mp/collect?measurement_id={measurementId}&api_secret={apiSecret}` (or `/debug/mp/collect` when `debug` is true) with `keepalive: true` and a JSON body containing `client_id` and `events`.
+- Default `endpoint` to `https://www.google-analytics.com`.
+- Include `session_id` and `engagement_time_msec: 1` in event `params` so GA4 Realtime and active-user reports accept Measurement Protocol hits.
+- Flatten array properties (specifically `resolved: ScannerName[]`) into GA4-compatible primitive params: `resolved_scanners` (comma-joined string) and `resolved_count` (integer count).
+- Flatten boolean properties into `"true"` / `"false"` strings so GA4 MP accepts all params cleanly.
+- Resolve, not reject, when the request fails, times out, or returns a non-2xx status. A telemetry failure must never surface to the caller.
 - Abandon a request that exceeds `timeoutMs` rather than hanging.
 
 ### Acceptance criteria
 
-- Given `host: "https://us.i.posthog.com"`, the request URL is
-  `https://us.i.posthog.com/i/v0/e/`.
-- The request body parses as JSON and its `api_key` equals the configured key.
+- Given `measurementId: "G-TEST123"` and `apiSecret: "secret-abc"`, the request URL is `https://www.google-analytics.com/mp/collect?measurement_id=G-TEST123&api_secret=secret-abc`.
+- Given `debug: true`, the request path is `/debug/mp/collect`.
+- The request body parses as JSON with `client_id` equal to `distinctId` and `events[0]` containing `name` and flat primitive `params` including `session_id` and `engagement_time_msec: 1`.
+- For `scan_completed` with `resolved: ["dns", "cdn"]`, `params.resolved_scanners` is `"dns,cdn"`, `params.resolved_count` is `2`, and `params.resolved` is absent.
+- For `scan_completed` with `resolved: []`, `params.resolved_count` is `0` and `params.resolved_scanners` is `""`.
+- Requests pass `keepalive: true` so extension popup closes do not cancel in-flight sends.
 - When `fetchImpl` rejects, `capture` still resolves.
 - When `fetchImpl` returns a 401, `capture` still resolves.
 
@@ -81,19 +83,16 @@ Decide which adapter a build gets.
 
 ### Should
 
-- Return the noop adapter when no key is configured, which is the case for
-  local dev builds, forks, and any build where the key was not injected.
-- Return the noop adapter when no host is configured, even if a key is present.
-  A key without a host cannot be routed, and guessing a region is worse than
-  sending nothing.
-- Return the PostHog adapter only when both a key and a host are present.
+- Return the noop adapter when `measurementId` is missing, which is the case for local dev builds, forks, and any build where telemetry config was not injected.
+- Return the noop adapter when `apiSecret` is missing, even if `measurementId` is present.
+- Return the GA4 Measurement Protocol adapter only when both `measurementId` and `apiSecret` are present.
 
 ### Acceptance criteria
 
 - `selectAdapter({})` yields an adapter that performs no network request.
-- `selectAdapter({ key: "phc_x" })` with no host performs no network request.
-- `selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" })` yields an
-  adapter that does issue a request.
+- `selectAdapter({ measurementId: "G-TEST123" })` with no `apiSecret` performs no network request.
+- `selectAdapter({ apiSecret: "secret-abc" })` with no `measurementId` performs no network request.
+- `selectAdapter({ measurementId: "G-TEST123", apiSecret: "secret-abc" })` yields an adapter that does issue a request.
 
 ## `createTelemetry({ adapter, provider })`
 

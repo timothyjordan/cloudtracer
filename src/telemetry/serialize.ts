@@ -119,7 +119,7 @@ export function serializeEvent(event: TelemetryEvent): SerializedProps {
       if (oneOf(raw.duration, DURATIONS)) out.duration = raw.duration;
       break;
     }
-    case "error": {
+    case "scan_error": {
       if (oneOf(raw.kind, ERROR_KINDS)) out.kind = raw.kind;
       break;
     }

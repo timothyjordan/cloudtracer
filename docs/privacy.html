@@ -53,34 +53,7 @@
       }
     </script>
     <link rel="stylesheet" href="styles.css" />
-    <!--
-      Anonymous, cookieless analytics.
-
-      cookieless_mode "always" is the whole reason this needs no consent
-      banner: PostHog stores nothing in cookies or local/session storage and
-      instead derives a privacy-preserving daily hash server-side, discarding
-      the IP once the day's events are processed. The cost is that visitors are
-      only unique within a day, which is a fair trade for not putting a banner
-      in front of a docs page.
-
-      The project token below is a PostHog publishable key: write-only and
-      public by design, which is why it lives in committed HTML rather than a
-      secret. It cannot read any data back.
-
-      Session recording is disabled explicitly rather than left to project
-      settings, so enabling it on the PostHog side can never silently start
-      recording visitors to this site.
-    -->
-    <script>
-      !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-      posthog.init("phc_zvh3MRWuehPH8qz9TwEkVPnxj6MxGRgg7BKQqQBxbZnZ", {
-        api_host: "https://us.i.posthog.com",
-        defaults: "2026-08-30",
-        cookieless_mode: "always",
-        respect_dnt: true,
-        disable_session_recording: true,
-      });
-    </script>
+    <script src="analytics.js" defer></script>
   </head>
 
   <body>
@@ -140,7 +113,7 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 4 December 2026</p>
+          <p class="muted">Last updated: 11 December 2026</p>
 
           <p class="lede">
             <strong>The sites you scan and the results you get are not tracked
@@ -269,10 +242,7 @@
           </ul>
           <p><strong>The Chrome extension:</strong></p>
           <ul>
-            <li>
-              that the popup was opened, and whether the current tab was
-              scannable at all
-            </li>
+            <li>that the popup was opened</li>
             <li>
               which of the eight cards resolved, and the same coarse duration
               bucket
@@ -284,10 +254,25 @@
           </ul>
           <p><strong>This website:</strong></p>
           <ul>
-            <li>page views and referrers</li>
+            <li>
+              page views, site sections, and referrers (query strings are
+              stripped from <code>cloudtracer.dev</code> URLs and internal
+              referrers so <code>?domain=</code> parameters from the web
+              scanner are never sent)
+            </li>
+            <li>
+              outbound clicks to GitHub, npm, and the Chrome Web Store,
+              recorded by destination category only
+            </li>
             <li>
               which install command was copied, identified by a label rather
               than its text
+            </li>
+            <li>
+              anonymous web scanner activity: that a scan completed (coarse
+              duration bucket and count of resolved scanners), coarse scan
+              error category, and JSON copy clicks, never the scanned domain or
+              results
             </li>
           </ul>
 
@@ -329,28 +314,63 @@ CLOUDTRACER_TELEMETRY=0       # per-invocation</code></pre>
           </p>
           <p>
             <strong>This website:</strong> the site honours your browser's Do
-            Not Track setting.
+            Not Track setting and skips loading Google Analytics when it is set.
+            You can also disable analytics on this site with the toggle below
+            (stored in <code>localStorage</code> on this site only), or install
+            Google's
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics opt-out browser add-on</a
+            >.
           </p>
+          <div class="ga-opt-out-controls">
+            <button
+              type="button"
+              id="ga-opt-out-toggle"
+              class="btn btn-ghost"
+              aria-pressed="false"
+            >
+              Disable analytics on this site
+            </button>
+            <span
+              id="ga-opt-out-status"
+              class="ga-opt-out-status"
+              aria-live="polite"
+            ></span>
+          </div>
 
           <h3>Who processes it</h3>
           <p>
             Analytics is processed by
-            <a href="https://posthog.com" rel="noopener" target="_blank">PostHog</a>
-            in their United States region. We ask PostHog to discard IP
-            addresses rather than store them with events.
+            <a
+              href="https://policies.google.com/privacy"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics 4</a
+            >
+            (<a
+              href="https://support.google.com/analytics/answer/6004245"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics data controls</a
+            >). Google Signals and ad personalization are disabled on the
+            property, event data retention is set to 14 months, and Google
+            Analytics 4 does not log or store full IP addresses.
           </p>
           <p>
-            On this website, PostHog is configured in cookieless mode. It stores
-            nothing in cookies, local storage, or session storage, which is why
-            you see no cookie banner here. Instead of an identifier, it derives a
-            privacy-preserving hash server-side that rotates daily, so visitors
-            are only distinguishable within a single day.
+            On this website, Google Analytics sets first-party
+            <code>_ga</code> cookies to distinguish visitors and sessions
+            unless your browser sends Do Not Track or you disable analytics
+            with the toggle above.
           </p>
           <p>
-            The CLI and extension use a random identifier generated on your
-            device. It is not derived from your machine, your account, your
-            network, or anything you have scanned, and deleting your config file
-            or extension storage resets it.
+            The CLI and Chrome extension send events directly to Google
+            Analytics 4 via the Measurement Protocol using a random identifier
+            generated on your device. It is not derived from your machine, your
+            account, your network, or anything you have scanned, and deleting
+            your config file or extension storage resets it.
           </p>
 
           <h3>What we do not do</h3>

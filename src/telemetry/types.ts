@@ -56,7 +56,7 @@ export type TelemetryEvent =
       };
     }
   | {
-      name: "error";
+      name: "scan_error";
       props: {
         surface: Surface;
         kind: ErrorKind;
@@ -164,7 +164,7 @@ export type EventName = TelemetryEvent["name"];
 /** A serialized event body: flat, primitive, and allowlisted. */
 export type SerializedProps = Record<string, string | number | boolean | string[]>;
 
-/** Transport. Implemented by the PostHog adapter and the noop adapter. */
+/** Transport. Implemented by the GA4 Measurement Protocol adapter and the noop adapter. */
 export interface TelemetryAdapter {
   /** Send one event. Must resolve even on failure: telemetry never throws at callers. */
   capture(event: TelemetryEvent, distinctId: string): Promise<void>;
@@ -185,10 +185,10 @@ export interface TelemetryConfigProvider {
   markNoticeShown(): Promise<void>;
 }
 
-/** Build-time injected configuration. Both fields absent means "send nothing". */
+/** Build-time injected configuration. Either field absent means "send nothing". */
 export interface TelemetryBuildConfig {
-  key?: string;
-  host?: string;
+  measurementId?: string;
+  apiSecret?: string;
 }
 
 /** The façade the CLI and extension consume. */

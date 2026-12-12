@@ -89,7 +89,7 @@ program
       await telemetry.flush();
     } catch (err) {
       await telemetry.track({
-        name: "error",
+        name: "scan_error",
         props: { surface: "cli", kind: classifyError(err) },
       });
       await telemetry.flush();

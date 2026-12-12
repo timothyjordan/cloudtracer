@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
 import {
+  createGa4MpAdapter,
   createNoopAdapter,
-  createPostHogAdapter,
   createTelemetry,
   selectAdapter,
   serializeEvent,
@@ -30,7 +30,7 @@ const scanEvent: TelemetryEvent = {
 };
 
 function okFetch() {
-  return vi.fn(async () => ({ ok: true, status: 200 }));
+  return vi.fn(async () => ({ ok: true, status: 204 }));
 }
 
 function provider(overrides: Partial<TelemetryConfigProvider> = {}): TelemetryConfigProvider {
@@ -80,9 +80,9 @@ describe("serializeEvent", () => {
     expect(serializeEvent(bad).resolved).toEqual(["dns", "cdn"]);
   });
 
-  it("keeps only the error kind for error events", () => {
+  it("keeps only the error kind for scan_error events", () => {
     const out = serializeEvent({
-      name: "error",
+      name: "scan_error",
       props: { surface: "extension", kind: "timeout" },
     });
     expect(out).toEqual({ surface: "extension", kind: "timeout" });
@@ -107,64 +107,139 @@ describe("createNoopAdapter", () => {
 });
 
 describe("selectAdapter", () => {
-  it("returns a silent adapter with no key", async () => {
+  it("returns a silent adapter with no config", async () => {
     const fetchImpl = okFetch();
     await selectAdapter({}, { fetchImpl }).capture(scanEvent, "anon-123");
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("returns a silent adapter when a key has no host", async () => {
+  it("returns a silent adapter when measurementId has no apiSecret", async () => {
     const fetchImpl = okFetch();
-    await selectAdapter({ key: "phc_x" }, { fetchImpl }).capture(scanEvent, "anon-123");
+    await selectAdapter({ measurementId: "G-TEST123" }, { fetchImpl }).capture(
+      scanEvent,
+      "anon-123",
+    );
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("returns a sending adapter when both key and host are present", async () => {
+  it("returns a silent adapter when apiSecret has no measurementId", async () => {
+    const fetchImpl = okFetch();
+    await selectAdapter({ apiSecret: "secret-abc" }, { fetchImpl }).capture(
+      scanEvent,
+      "anon-123",
+    );
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("returns a sending adapter when both measurementId and apiSecret are present", async () => {
     const fetchImpl = okFetch();
     await selectAdapter(
-      { key: "phc_x", host: "https://us.i.posthog.com" },
+      { measurementId: "G-TEST123", apiSecret: "secret-abc" },
       { fetchImpl },
     ).capture(scanEvent, "anon-123");
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("createPostHogAdapter", () => {
-  it("posts to the capture endpoint on the configured host, verbatim", async () => {
+describe("createGa4MpAdapter", () => {
+  it("posts to the GA4 Measurement Protocol endpoint with measurement_id and api_secret", async () => {
     const fetchImpl = okFetch();
-    await createPostHogAdapter({
-      key: "phc_x",
-      host: "https://us.i.posthog.com",
+    await createGa4MpAdapter({
+      measurementId: "G-TEST123",
+      apiSecret: "secret-abc",
       fetchImpl,
     }).capture(scanEvent, "anon-123");
 
-    expect(fetchImpl.mock.calls[0][0]).toBe("https://us.i.posthog.com/i/v0/e/");
+    expect(fetchImpl.mock.calls[0][0]).toBe(
+      "https://www.google-analytics.com/mp/collect?measurement_id=G-TEST123&api_secret=secret-abc",
+    );
+    expect(fetchImpl.mock.calls[0][1]?.method).toBe("POST");
+    expect(fetchImpl.mock.calls[0][1]?.keepalive).toBe(true);
   });
 
-  it("does not rewrite an EU host to US or vice versa", async () => {
+  it("targets /debug/mp/collect when debug is true", async () => {
     const fetchImpl = okFetch();
-    await createPostHogAdapter({
-      key: "phc_x",
-      host: "https://eu.i.posthog.com",
+    await createGa4MpAdapter({
+      measurementId: "G-TEST123",
+      apiSecret: "secret-abc",
+      debug: true,
       fetchImpl,
     }).capture(scanEvent, "anon-123");
 
-    expect(fetchImpl.mock.calls[0][0]).toBe("https://eu.i.posthog.com/i/v0/e/");
+    expect(fetchImpl.mock.calls[0][0]).toBe(
+      "https://www.google-analytics.com/debug/mp/collect?measurement_id=G-TEST123&api_secret=secret-abc",
+    );
   });
 
-  it("sends api_key, event, distinct_id and serialized properties", async () => {
+  it("sends client_id, event name, session_id, engagement_time_msec, and flattened params", async () => {
     const fetchImpl = okFetch();
-    await createPostHogAdapter({
-      key: "phc_secret",
-      host: "https://us.i.posthog.com",
+    await createGa4MpAdapter({
+      measurementId: "G-TEST123",
+      apiSecret: "secret-abc",
+      sessionId: "1700000000",
       fetchImpl,
     }).capture(scanEvent, "anon-123");
 
     const body = JSON.parse(fetchImpl.mock.calls[0][1]!.body as string);
-    expect(body.api_key).toBe("phc_secret");
-    expect(body.event).toBe("scan_completed");
-    expect(body.distinct_id).toBe("anon-123");
-    expect(body.properties.format).toBe("json");
+    expect(body.client_id).toBe("anon-123");
+    expect(body.events).toHaveLength(1);
+    expect(body.events[0].name).toBe("scan_completed");
+    expect(body.events[0].params).toEqual({
+      surface: "cli",
+      format: "json",
+      duration: "1-3s",
+      resolved_scanners: "dns,cdn",
+      resolved_count: 2,
+      session_id: "1700000000",
+      engagement_time_msec: 1,
+    });
+  });
+
+  it("flattens an empty resolved array cleanly", async () => {
+    const fetchImpl = okFetch();
+    await createGa4MpAdapter({
+      measurementId: "G-TEST123",
+      apiSecret: "secret-abc",
+      sessionId: "1700000000",
+      fetchImpl,
+    }).capture(
+      {
+        name: "scan_completed",
+        props: { surface: "extension", resolved: [], duration: "<1s" },
+      },
+      "anon-123",
+    );
+
+    const body = JSON.parse(fetchImpl.mock.calls[0][1]!.body as string);
+    expect(body.events[0].params.resolved_scanners).toBe("");
+    expect(body.events[0].params.resolved_count).toBe(0);
+    expect(body.events[0].params).not.toHaveProperty("resolved");
+  });
+
+  it("converts boolean params to strings for GA4 MP compatibility", async () => {
+    const fetchImpl = okFetch();
+    await createGa4MpAdapter({
+      measurementId: "G-TEST123",
+      apiSecret: "secret-abc",
+      sessionId: "1700000000",
+      fetchImpl,
+    }).capture(
+      {
+        name: "cli_command_invoked",
+        props: {
+          surface: "cli",
+          command: "skill",
+          action: "install",
+          dry_run: true,
+          force: false,
+        },
+      },
+      "anon-123",
+    );
+
+    const body = JSON.parse(fetchImpl.mock.calls[0][1]!.body as string);
+    expect(body.events[0].params.dry_run).toBe("true");
+    expect(body.events[0].params.force).toBe("false");
   });
 
   it("resolves when the request rejects", async () => {
@@ -172,9 +247,9 @@ describe("createPostHogAdapter", () => {
       throw new Error("network down");
     });
     await expect(
-      createPostHogAdapter({
-        key: "phc_x",
-        host: "https://us.i.posthog.com",
+      createGa4MpAdapter({
+        measurementId: "G-TEST123",
+        apiSecret: "secret-abc",
         fetchImpl: fetchImpl as never,
       }).capture(scanEvent, "anon-123"),
     ).resolves.toBeUndefined();
@@ -183,9 +258,26 @@ describe("createPostHogAdapter", () => {
   it("resolves on a non-2xx response", async () => {
     const fetchImpl = vi.fn(async () => ({ ok: false, status: 401 }));
     await expect(
-      createPostHogAdapter({
-        key: "phc_x",
-        host: "https://us.i.posthog.com",
+      createGa4MpAdapter({
+        measurementId: "G-TEST123",
+        apiSecret: "secret-abc",
+        fetchImpl,
+      }).capture(scanEvent, "anon-123"),
+    ).resolves.toBeUndefined();
+  });
+
+  it("aborts and resolves when timeoutMs elapses", async () => {
+    const fetchImpl = vi.fn(
+      (_url: string, init?: { signal?: AbortSignal }) =>
+        new Promise<{ ok: boolean; status: number }>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }),
+    );
+    await expect(
+      createGa4MpAdapter({
+        measurementId: "G-TEST123",
+        apiSecret: "secret-abc",
+        timeoutMs: 20,
         fetchImpl,
       }).capture(scanEvent, "anon-123"),
     ).resolves.toBeUndefined();
@@ -196,7 +288,10 @@ describe("createTelemetry", () => {
   it("sends nothing when the user has opted out", async () => {
     const fetchImpl = okFetch();
     const t = createTelemetry({
-      adapter: selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" }, { fetchImpl }),
+      adapter: selectAdapter(
+        { measurementId: "G-TEST123", apiSecret: "secret-abc" },
+        { fetchImpl },
+      ),
       provider: provider({ isEnabled: async () => false }),
     });
     await t.track(scanEvent);
@@ -207,7 +302,10 @@ describe("createTelemetry", () => {
   it("sends one event per track when enabled", async () => {
     const fetchImpl = okFetch();
     const t = createTelemetry({
-      adapter: selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" }, { fetchImpl }),
+      adapter: selectAdapter(
+        { measurementId: "G-TEST123", apiSecret: "secret-abc" },
+        { fetchImpl },
+      ),
       provider: provider(),
     });
     await t.track(scanEvent);
@@ -216,23 +314,29 @@ describe("createTelemetry", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
-  it("attaches the provider's anonymous distinct id", async () => {
+  it("attaches the provider's anonymous distinct id as GA4 client_id", async () => {
     const fetchImpl = okFetch();
     const t = createTelemetry({
-      adapter: selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" }, { fetchImpl }),
+      adapter: selectAdapter(
+        { measurementId: "G-TEST123", apiSecret: "secret-abc" },
+        { fetchImpl },
+      ),
       provider: provider({ getDistinctId: async () => "anon-xyz" }),
     });
     await t.track(scanEvent);
     await t.flush();
     const body = JSON.parse(fetchImpl.mock.calls[0][1]!.body as string);
-    expect(body.distinct_id).toBe("anon-xyz");
+    expect(body.client_id).toBe("anon-xyz");
   });
 
   it("stops sending immediately after setEnabled(false)", async () => {
     const fetchImpl = okFetch();
     let enabled = true;
     const t = createTelemetry({
-      adapter: selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" }, { fetchImpl }),
+      adapter: selectAdapter(
+        { measurementId: "G-TEST123", apiSecret: "secret-abc" },
+        { fetchImpl },
+      ),
       provider: provider({
         isEnabled: async () => enabled,
         setEnabled: async (v) => {
@@ -249,7 +353,10 @@ describe("createTelemetry", () => {
   it("fails closed when the provider throws, sending nothing", async () => {
     const fetchImpl = okFetch();
     const t = createTelemetry({
-      adapter: selectAdapter({ key: "phc_x", host: "https://us.i.posthog.com" }, { fetchImpl }),
+      adapter: selectAdapter(
+        { measurementId: "G-TEST123", apiSecret: "secret-abc" },
+        { fetchImpl },
+      ),
       provider: provider({
         isEnabled: async () => {
           throw new Error("unreadable config");

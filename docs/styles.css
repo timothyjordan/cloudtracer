@@ -1176,6 +1176,19 @@ section h2 {
   margin-bottom: 16px;
 }
 
+.ga-opt-out-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.ga-opt-out-status {
+  font-size: 13.5px;
+  color: var(--fg-muted);
+}
+
 /* ---- Footer -------------------------------------------------------------- */
 
 .site-footer {

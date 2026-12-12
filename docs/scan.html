@@ -53,6 +53,7 @@
       }
     </script>
     <link rel="stylesheet" href="styles.css" />
+    <script src="analytics.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -115,7 +116,7 @@
           platform, TLS certificate, email, and third-party services.
         </p>
 
-        <form id="scan-form" class="scan-form">
+        <form id="scan-form" class="scan-form" action="/scan.html">
           <label class="visually-hidden" for="domain-input">Domain name</label>
           <input
             id="domain-input"

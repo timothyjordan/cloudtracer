@@ -136,7 +136,7 @@ No, I am not using remote code
 If detail is requested:
 
 ```
-All code is bundled in the extension package. CloudTracer executes no remotely hosted scripts and uses no eval. It makes network requests to public read-only APIs for data only (Cloudflare DNS over HTTPS, RIPE Stat, RDAP including the IANA RDAP bootstrap, and Certificate Transparency logs), and to one analytics endpoint, never to fetch executable code.
+All code is bundled in the extension package. CloudTracer executes no remotely hosted scripts and uses no eval. It makes network requests to public read-only APIs for data only (Cloudflare DNS over HTTPS, RIPE Stat, RDAP including the IANA RDAP bootstrap, and Certificate Transparency logs), and sends anonymous interaction events to Google Analytics 4 via the Measurement Protocol HTTP API (following Google's Manifest V3 guidance), never to fetch executable code.
 ```
 
 ### Data usage
