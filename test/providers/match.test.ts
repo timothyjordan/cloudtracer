@@ -263,6 +263,11 @@ describe("matchHostingByAsn", () => {
     expect(matchHostingByAsn(35540)?.name).toBe("OVH");
   });
 
+  it("should detect Vercel by ARIN ASN 922 and not Cloudflare Spectrum ASN 209242", () => {
+    expect(matchHostingByAsn(922)?.name).toBe("Vercel");
+    expect(matchHostingByAsn(209242)).toBeUndefined();
+  });
+
   it("should return undefined for unknown ASN", () => {
     const result = matchHostingByAsn(99999);
     expect(result).toBeUndefined();

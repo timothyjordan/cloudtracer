@@ -470,7 +470,7 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "vercel",
     "name": "Vercel",
     "asns": [
-      209242
+      922
     ]
   },
   {

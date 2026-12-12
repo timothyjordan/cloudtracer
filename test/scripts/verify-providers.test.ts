@@ -104,7 +104,7 @@ describe("verify-providers harness", () => {
       id: "vercel",
       name: "Vercel",
       cdn: { headers: { Server: "Vercel" }, is_platform: true },
-      hosting: { asns: [209242] },
+      hosting: { asns: [922] },
     };
 
     const res = evaluateProviderResult(vercel, [
