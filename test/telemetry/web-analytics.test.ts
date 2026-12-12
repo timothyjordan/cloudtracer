@@ -18,6 +18,7 @@ interface EnvOptions {
   windowDoNotTrack?: string | null;
   storage?: Record<string, string>;
   throwStorage?: boolean;
+  throwOnStorageAccess?: boolean;
   includeToggle?: boolean;
 }
 
@@ -89,7 +90,6 @@ function runAnalyticsScript(opts: EnvOptions = {}) {
 
   const windowObj: Record<string, unknown> = {
     location: url,
-    localStorage,
     doNotTrack: opts.windowDoNotTrack ?? undefined,
   };
 
@@ -98,12 +98,24 @@ function runAnalyticsScript(opts: EnvOptions = {}) {
     document: documentObj,
     location: url,
     navigator: { doNotTrack: opts.doNotTrack ?? null },
-    localStorage,
     URL,
     Date,
     Set,
     encodeURIComponent,
   };
+  if (opts.throwOnStorageAccess) {
+    const throwingGetter = {
+      get() {
+        throw new Error("SecurityError: localStorage blocked");
+      },
+      configurable: true,
+    };
+    Object.defineProperty(windowObj, "localStorage", throwingGetter);
+    Object.defineProperty(sandbox, "localStorage", throwingGetter);
+  } else {
+    windowObj.localStorage = localStorage;
+    sandbox.localStorage = localStorage;
+  }
   sandbox.globalThis = sandbox;
 
   vm.runInNewContext(code, sandbox);
@@ -325,5 +337,16 @@ describe("docs/analytics.js", () => {
     expect(() => env.toggleBtn!.click()).not.toThrow();
     expect(env.statusEl!.textContent).toContain("localStorage");
     vi.restoreAllMocks();
+  });
+
+  it("still initializes the privacy toggle when accessing the localStorage getter throws", () => {
+    const env = runAnalyticsScript({
+      href: "https://cloudtracer.dev/privacy.html",
+      includeToggle: true,
+      throwOnStorageAccess: true,
+    });
+    expect(env.toggleBtn!.textContent).toBe("Disable analytics on this site");
+    expect(() => env.toggleBtn!.click()).not.toThrow();
+    expect(env.statusEl!.textContent).toContain("localStorage");
   });
 });

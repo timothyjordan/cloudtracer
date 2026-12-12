@@ -63,6 +63,14 @@
     }
   }
 
+  function getStorage() {
+    try {
+      return typeof localStorage !== "undefined" ? localStorage : null;
+    } catch {
+      return null;
+    }
+  }
+
   function isOptedOut(storage) {
     try {
       return storage ? storage.getItem(OPT_OUT_KEY) === "1" : false;
@@ -108,7 +116,7 @@
     const status = document.getElementById("ga-opt-out-status");
     if (!btn || !status) return;
 
-    const storage = typeof localStorage !== "undefined" ? localStorage : null;
+    const storage = getStorage();
 
     function render() {
       const disabled = isOptedOut(storage);
@@ -166,7 +174,7 @@
       window.gtag("event", name, payload);
     };
 
-    const storage = typeof localStorage !== "undefined" ? localStorage : null;
+    const storage = getStorage();
     const loc = window.location;
     if (
       !shouldLoadAnalytics({
