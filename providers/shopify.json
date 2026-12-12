@@ -13,7 +13,8 @@
       "Powered-By": "Shopify"
     },
     "cnames": [
-      "shops.myshopify.com"
+      "shops.myshopify.com",
+      "*.myshopify.com"
     ],
     "is_platform": true
   },

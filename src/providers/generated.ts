@@ -415,7 +415,8 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
       "Powered-By": "Shopify"
     },
     "cnames": [
-      "shops.myshopify.com"
+      "shops.myshopify.com",
+      "*.myshopify.com"
     ]
   }
 ];
