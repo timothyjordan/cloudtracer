@@ -186,10 +186,12 @@ release-please will cut a fresh branch from current `main` and open a clean PR.
 ### No CI on bot-created release PRs
 
 GitHub marks workflows on bot-created PRs as `action_required`, so CI sits
-unrun and the release commit is unverified until it lands on `main`. That is
-why `publish-npm` in `.github/workflows/release.yml` re-runs the full gate
-(lint, typecheck, build, `build:ext`, and unit tests) before calling
-`npm publish`. Keep that safety net in place.
+unrun and the release commit is unverified until it lands on `main`. Because
+the `Protect main` ruleset requires the `check` status check, approve and run
+the pending CI workflow on the release PR (or merge using Repository Admin
+bypass) before merging. `publish-npm` in `.github/workflows/release.yml` also
+re-runs the full gate (lint, typecheck, build, `build:ext`, and unit tests)
+before calling `npm publish`. Keep that safety net in place.
 
 ## Escape hatch: republish one package
 

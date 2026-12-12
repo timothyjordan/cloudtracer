@@ -18,7 +18,8 @@ updates:
           - "minor"
           - "patch"
     commit-message:
-      prefix: "chore(deps)"
+      prefix: "fix(deps)"
+      prefix-development: "chore(deps)"
 
   - package-ecosystem: "github-actions"
     directory: "/"

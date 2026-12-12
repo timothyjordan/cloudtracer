@@ -67,7 +67,8 @@ reported to the community leaders responsible for enforcement through GitHub:
 * For confidential reports that cannot be tied to a single public comment, open
   a private report via
   [GitHub Private Reporting](https://github.com/timothyjordan/cloudtracer/security/advisories/new)
-  labeled `Code of Conduct` so it goes privately to the repository maintainer.
+  and start the title with `Code of Conduct:` so it goes privately to the
+  repository maintainer.
 
 All complaints will be reviewed and investigated promptly and fairly.
 

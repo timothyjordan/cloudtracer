@@ -17,7 +17,7 @@ Bring `timothyjordan/cloudtracer` to 100% GitHub Community Profile compliance an
   - Define supported versions (latest `cloudtracer` npm minor release, latest Chrome extension release, and the live `cloudtracer.dev` Cloudflare Worker).
   - State expected response timelines (initial acknowledgement within 5 business days, triage and remediation timeline coordinated privately) and clear in-scope vs. out-of-scope boundaries (scanner parsers, CLI, Chrome extension, and `/api/scan` Worker are in scope; third-party upstream services and scanned websites are out of scope).
 - **`.github/dependabot.yml`:**
-  - Weekly grouped updates for `npm` dependencies and `github-actions` workflows.
+  - Weekly grouped updates for `npm` dependencies (`fix(deps)` for runtime dependencies so security updates trigger a release-please patch bump; `chore(deps)` for dev dependencies) and `github-actions` workflows.
 - **`.github/workflows/ci.yml`:**
   - Add explicit top-level least-privilege `permissions: contents: read` so fork pull requests run with read-only `GITHUB_TOKEN` scope.
 
@@ -25,7 +25,7 @@ Bring `timothyjordan/cloudtracer` to 100% GitHub Community Profile compliance an
 
 - **`CODE_OF_CONDUCT.md`:**
   - Adopt Contributor Covenant v2.1.
-  - Route enforcement reports through GitHub without exposing a personal email: use GitHub's built-in "Report content" action on public threads, or open a private report via GitHub Private Security Advisories (`https://github.com/timothyjordan/cloudtracer/security/advisories/new`) when confidentiality is needed.
+  - Route enforcement reports through GitHub without exposing a personal email: use GitHub's built-in "Report content" action on public threads, or open a private report via GitHub Private Security Advisories (`https://github.com/timothyjordan/cloudtracer/security/advisories/new`) with a title starting with `Code of Conduct:` when confidentiality is needed.
 - **Default `.github/PULL_REQUEST_TEMPLATE.md`:**
   - Standard checklist for general pull requests (summary, linked issue, tests, local validation checks, Conventional Commit title reminder) with a note pointing provider-only contributions to `?template=provider.md`.
 - **`.github/ISSUE_TEMPLATE/` YAML Issue Forms:**
@@ -45,14 +45,15 @@ Bring `timothyjordan/cloudtracer` to 100% GitHub Community Profile compliance an
   - Document the lightweight maintainer (BDFL) model with `@timothyjordan` as project maintainer.
   - Explain decision-making (public discussion on Issues and Discussions, maintainer makes the final call), how committers or co-maintainers can be added over time, and stewardship expectations.
 - **`NOTICE`:**
-  - Standard Apache 2.0 attribution file (`CloudTracer`, `Copyright 2026 Timothy Jordan`) included in the npm package via `package.json` `files`.
+  - Standard Apache 2.0 attribution file (`CloudTracer`, `Copyright 2026 Timothy Jordan`) included in the npm package via `package.json` `files` and asserted in `test/pack.test.ts`.
 - **`CONTRIBUTING.md`:**
   - Keep the 10-minute provider PR workflow first.
   - Add links to `CODE_OF_CONDUCT.md`, `GOVERNANCE.md`, and `SECURITY.md`.
   - Document Node 22+ requirement, Conventional Commits (`feat:`, `fix:`, `docs:`, etc.) and `extension/` vs. root release routing, Apache 2.0 Section 5 inbound=outbound licensing (no CLA), and local commands for `worker/` and `docs/`.
   - Do not include an AI-assisted contribution disclosure requirement.
-- **`README.md` and `package.json`:**
+- **`README.md`, `RELEASING.md`, and `package.json`:**
   - Add a **Contributing and community** section to `README.md` linking to `CONTRIBUTING.md`, `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `SUPPORT.md`, and GitHub Discussions.
+  - Document in `RELEASING.md` how to satisfy the `Protect main` required `check` status on bot-created release PRs (approve the pending CI run or use Repository Admin bypass).
   - Add `homepage` (`https://cloudtracer.dev`) and `bugs` (`https://github.com/timothyjordan/cloudtracer/issues`) to `package.json`, and include `NOTICE` in `files`.
 
 ### 4. GitHub Repository Security and Protection Settings
@@ -68,6 +69,5 @@ Apply via `gh api` on `timothyjordan/cloudtracer`:
 
 - Validate all YAML files under `.github/` (`.github/dependabot.yml`, `.github/workflows/ci.yml`, `.github/ISSUE_TEMPLATE/*.yml`) with a YAML parser.
 - Confirm zero personal email addresses appear in `SECURITY.md` and `CODE_OF_CONDUCT.md`.
-- Run full repo checks: `npm run providers:validate`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run build:ext`, and `npm run test:unit`.
-- Confirm `npm pack --dry-run --json` includes `LICENSE`, `NOTICE`, and `README.md`.
+- Run full repo checks: `npm run providers:validate`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run build:ext`, and `npm run test:unit` (including `test/pack.test.ts` asserting `LICENSE`, `NOTICE`, and `README.md` are packed).
 - Query GitHub API to confirm repository security settings and `main` ruleset are active.
