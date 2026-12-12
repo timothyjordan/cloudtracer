@@ -70,6 +70,7 @@ export function matchCdnByCname(cnames: string[]): { name: string; evidence: str
       for (const pattern of config.cnames) {
         if (globMatch(pattern, cname)) {
           evidence.push(`CNAME: ${cname}`);
+          break;
         }
       }
     }

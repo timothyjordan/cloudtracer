@@ -177,6 +177,13 @@ describe("matchCdnByHeaders", () => {
     expect(result[0].evidence).toHaveLength(2);
   });
 
+  it("should detect Shopify by x-shopify-stage header", () => {
+    const result = matchCdnByHeaders({ "x-shopify-stage": "production" });
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Shopify");
+    expect(result[0].evidence).toEqual(["Header: x-shopify-stage: production"]);
+  });
+
   it("should return empty for no matches", () => {
     const result = matchCdnByHeaders({ "content-type": "text/html" });
     expect(result).toHaveLength(0);
@@ -215,10 +222,26 @@ describe("matchCdnByCname", () => {
     expect(matchCdnByCname(["my-app.deno.dev"])[0]?.name).toBe("Deno Deploy");
   });
 
-  it("should detect Shopify by CNAME", () => {
-    const result = matchCdnByCname(["shops.myshopify.com"]);
+  it("should detect Shopify by shops.myshopify.com and wildcard storefront CNAMEs", () => {
+    const canonical = matchCdnByCname(["shops.myshopify.com"]);
+    expect(canonical).toHaveLength(1);
+    expect(canonical[0].name).toBe("Shopify");
+    expect(canonical[0].evidence).toEqual(["CNAME: shops.myshopify.com"]);
+
+    const storefront = matchCdnByCname(["my-store.myshopify.com"]);
+    expect(storefront).toHaveLength(1);
+    expect(storefront[0].name).toBe("Shopify");
+    expect(storefront[0].evidence).toEqual(["CNAME: my-store.myshopify.com"]);
+
+    expect(matchCdnByCname(["myshopify.com"])).toHaveLength(0);
+    expect(matchCdnByCname(["evilmyshopify.com"])).toHaveLength(0);
+  });
+
+  it("should emit a single CNAME evidence entry when multiple patterns match for a provider", () => {
+    const result = matchCdnByCname(["cname.vercel-dns.com"]);
     expect(result).toHaveLength(1);
-    expect(result[0].name).toBe("Shopify");
+    expect(result[0].name).toBe("Vercel");
+    expect(result[0].evidence).toEqual(["CNAME: cname.vercel-dns.com"]);
   });
 
   it("should detect Vercel and BunnyCDN by documented CNAME targets", () => {
