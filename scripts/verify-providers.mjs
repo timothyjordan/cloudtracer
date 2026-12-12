@@ -245,6 +245,22 @@ export function summarizeReport(results, generatedAt = new Date().toISOString())
   };
 }
 
+export function formatCdnOnlyHostingNotes(providers) {
+  const cdnOnlyHosting = (providers ?? []).filter((p) => p.hostingViaCdnOnly);
+  if (cdnOnlyHosting.length === 0) return [];
+  const lines = ["", "## Informational Notes", ""];
+  for (const p of cdnOnlyHosting) {
+    const asns = (p.observedCdnEdgeAsns ?? [])
+      .map((a) => `AS${a.asn} (${a.asnName})`)
+      .join(", ");
+    const asnSuffix = asns ? ` (observed: ${asns})` : "";
+    lines.push(
+      `- \`${p.id}\` (${p.name}): \`hosting\` matched only via CDN edge (\`behindCdn\`); declared hosting ASN/IP not observed${asnSuffix}.`,
+    );
+  }
+  return lines;
+}
+
 export function formatDriftMarkdown(report) {
   const lines = [
     "# Provider Freshness Report",
@@ -281,19 +297,7 @@ export function formatDriftMarkdown(report) {
     }
   }
 
-  const cdnOnlyHosting = report.providers.filter((p) => p.hostingViaCdnOnly);
-  if (cdnOnlyHosting.length > 0) {
-    lines.push("", "## Informational Notes", "");
-    for (const p of cdnOnlyHosting) {
-      const asns = (p.observedCdnEdgeAsns ?? [])
-        .map((a) => `AS${a.asn} (${a.asnName})`)
-        .join(", ");
-      const asnSuffix = asns ? ` (observed: ${asns})` : "";
-      lines.push(
-        `- \`${p.id}\` (${p.name}): \`hosting\` matched only via CDN edge (\`behindCdn\`); declared hosting ASN/IP not observed${asnSuffix}.`,
-      );
-    }
-  }
+  lines.push(...formatCdnOnlyHostingNotes(report.providers));
 
   lines.push("");
   return lines.join("\n");
