@@ -80,7 +80,7 @@
       <section class="prose">
         <div class="container">
           <h1>CloudTracer Privacy Policy</h1>
-          <p class="muted">Last updated: 4 December 2026</p>
+          <p class="muted">Last updated: 11 December 2026</p>
 
           <p class="lede">
             <strong>The sites you scan and the results you get are not tracked
@@ -209,10 +209,7 @@
           </ul>
           <p><strong>The Chrome extension:</strong></p>
           <ul>
-            <li>
-              that the popup was opened, and whether the current tab was
-              scannable at all
-            </li>
+            <li>that the popup was opened</li>
             <li>
               which of the eight cards resolved, and the same coarse duration
               bucket
@@ -224,10 +221,25 @@
           </ul>
           <p><strong>This website:</strong></p>
           <ul>
-            <li>page views and referrers</li>
+            <li>
+              page views, site sections, and referrers (query strings are
+              stripped from <code>cloudtracer.dev</code> URLs and internal
+              referrers so <code>?domain=</code> parameters from the web
+              scanner are never sent)
+            </li>
+            <li>
+              outbound clicks to GitHub, npm, and the Chrome Web Store,
+              recorded by destination category only
+            </li>
             <li>
               which install command was copied, identified by a label rather
               than its text
+            </li>
+            <li>
+              anonymous web scanner activity: that a scan completed (coarse
+              duration bucket and count of resolved scanners), coarse scan
+              error category, and JSON copy clicks, never the scanned domain or
+              results
             </li>
           </ul>
 
@@ -269,28 +281,63 @@ CLOUDTRACER_TELEMETRY=0       # per-invocation</code></pre>
           </p>
           <p>
             <strong>This website:</strong> the site honours your browser's Do
-            Not Track setting.
+            Not Track setting and skips loading Google Analytics when it is set.
+            You can also disable analytics on this site with the toggle below
+            (stored in <code>localStorage</code> on this site only), or install
+            Google's
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics opt-out browser add-on</a
+            >.
           </p>
+          <div class="ga-opt-out-controls">
+            <button
+              type="button"
+              id="ga-opt-out-toggle"
+              class="btn btn-ghost"
+              aria-pressed="false"
+            >
+              Disable analytics on this site
+            </button>
+            <span
+              id="ga-opt-out-status"
+              class="ga-opt-out-status"
+              aria-live="polite"
+            ></span>
+          </div>
 
           <h3>Who processes it</h3>
           <p>
             Analytics is processed by
-            <a href="https://posthog.com" rel="noopener" target="_blank">PostHog</a>
-            in their United States region. We ask PostHog to discard IP
-            addresses rather than store them with events.
+            <a
+              href="https://policies.google.com/privacy"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics 4</a
+            >
+            (<a
+              href="https://support.google.com/analytics/answer/6004245"
+              rel="noopener"
+              target="_blank"
+              >Google Analytics data controls</a
+            >). Google Signals and ad personalization are disabled on the
+            property, event data retention is set to 14 months, and Google
+            Analytics 4 does not log or store full IP addresses.
           </p>
           <p>
-            On this website, PostHog is configured in cookieless mode. It stores
-            nothing in cookies, local storage, or session storage, which is why
-            you see no cookie banner here. Instead of an identifier, it derives a
-            privacy-preserving hash server-side that rotates daily, so visitors
-            are only distinguishable within a single day.
+            On this website, Google Analytics sets first-party
+            <code>_ga</code> cookies to distinguish visitors and sessions
+            unless your browser sends Do Not Track or you disable analytics
+            with the toggle above.
           </p>
           <p>
-            The CLI and extension use a random identifier generated on your
-            device. It is not derived from your machine, your account, your
-            network, or anything you have scanned, and deleting your config file
-            or extension storage resets it.
+            The CLI and Chrome extension send events directly to Google
+            Analytics 4 via the Measurement Protocol using a random identifier
+            generated on your device. It is not derived from your machine, your
+            account, your network, or anything you have scanned, and deleting
+            your config file or extension storage resets it.
           </p>
 
           <h3>What we do not do</h3>

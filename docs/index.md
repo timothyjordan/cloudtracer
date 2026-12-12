@@ -59,7 +59,7 @@ $ cloudtracer cloudtracer.dev
   │   Response : 72ms
   │   Size     : 16.1 KB
   └── Third-Party Services
-      Analytics : PostHog
+      Analytics : Google Analytics
 ```
 
 ## Eight scanners, one tree
