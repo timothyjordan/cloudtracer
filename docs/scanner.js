@@ -154,11 +154,45 @@
     actionsEl.hidden = false;
   }
 
+  function durationBucket(ms) {
+    if (ms < 1000) return "<1s";
+    if (ms < 3000) return "1-3s";
+    if (ms < 10000) return "3-10s";
+    return ">10s";
+  }
+
+  function countResolvedScanners(r) {
+    let n = 0;
+    if (r.registration) n++;
+    if (r.dns) n++;
+    if (r.cdn) n++;
+    if (r.hosting) n++;
+    if (r.ssl) n++;
+    if (r.performance) n++;
+    if (r.email) n++;
+    if (Array.isArray(r.thirdPartyServices)) n++;
+    return n;
+  }
+
+  function classifyHttpStatus(status) {
+    if (status === 400) return "invalid_input";
+    if (status === 429) return "rate_limited";
+    if (status >= 500) return "server";
+    return "other";
+  }
+
+  function trackWebEvent(name, params) {
+    try {
+      window.cloudtracerTrack?.(name, params);
+    } catch {}
+  }
+
   async function runDomainScan(raw) {
     const domain = raw.trim();
     if (!domain) return;
 
     const scanId = ++activeScanId;
+    const startedAt = Date.now();
     if (activeController) {
       activeController.abort();
     }
@@ -177,6 +211,7 @@
     nextUrl.searchParams.set("domain", domain);
     window.history.replaceState({}, "", nextUrl.toString());
 
+    let errorClass = "other";
     try {
       const res = await fetch("/api/scan?domain=" + encodeURIComponent(domain), {
         signal: controller.signal,
@@ -193,19 +228,29 @@
       }
       if (scanId !== activeScanId) return;
       if (!res.ok) {
+        errorClass = classifyHttpStatus(res.status);
         throw new Error((data && data.error) || "Scan failed (HTTP " + res.status + ").");
       }
       if (!data) {
+        errorClass = "server";
         throw new Error("Unexpected response from scanner (HTTP " + res.status + ").");
       }
       latestResult = data;
       statusEl.classList.remove("is-loading");
       statusEl.textContent = "Completed scan for " + data.domain + ".";
       renderResult(data);
+      trackWebEvent("web_scan_completed", {
+        duration: durationBucket(Date.now() - startedAt),
+        resolved_count: countResolvedScanners(data),
+      });
     } catch (err) {
       if (scanId !== activeScanId || (err instanceof DOMException && err.name === "AbortError")) {
         return;
       }
+      if (errorClass === "other" && err instanceof TypeError) {
+        errorClass = "network";
+      }
+      trackWebEvent("web_scan_error", { error_class: errorClass });
       statusEl.classList.remove("is-loading");
       statusEl.classList.add("is-error");
       statusEl.textContent = err instanceof Error ? err.message : "Scan failed.";
@@ -234,6 +279,7 @@
     if (!latestResult) return;
     try {
       await navigator.clipboard.writeText(JSON.stringify(latestResult, null, 2));
+      trackWebEvent("web_scan_copy_json", {});
       copyBtn.textContent = "Copied";
       copyBtn.classList.add("is-copied");
       setTimeout(() => {
