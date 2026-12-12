@@ -18,7 +18,7 @@ Determine whether a flagged provider (`degraded` or `failing`) represents real i
    ```bash
    npm run audit:weekly -- --scope providers --provider <slug> --json
    ```
-   Also run `node dist/cli.js <verification_domain> --format json` to inspect raw headers, CNAMEs, nameservers, MX records, and ASNs.
+   Also run `node dist/cli.js <verification_domain> --json` to inspect raw headers, CNAMEs, nameservers, MX records, and ASNs.
 3. **Cross-check official documentation:** Verify any new IP range, ASN, nameserver pattern, CNAME, or HTTP header against the provider's official documentation (published IP ranges, BGP/ASN docs, or header reference) before editing `providers/<slug>.json`.
 4. **Decide action:**
    - **Confirmed additive or corrective update:** Edit `providers/<slug>.json` (conforming to `providers/schema.json`), add or update a unit test in `test/providers/match.test.ts` or `test/scanner-accuracy.test.ts`, and run:
