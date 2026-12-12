@@ -1123,6 +1123,12 @@ section h2 {
   color: var(--fg-muted);
 }
 
+.scan-notes {
+  margin-top: 44px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
 /* ---- Prose pages (privacy.html) ------------------------------------------ */
 
 .prose {

@@ -8,10 +8,50 @@
       name="description"
       content="Run a live CloudTracer scan in your browser to inspect any website's registrar, DNS, CDN, hosting platform, TLS certificate, email, and third-party services."
     />
+    <meta property="og:title" content="Try CloudTracer Online" />
+    <meta
+      property="og:description"
+      content="Run a live CloudTracer scan in your browser to inspect any website's registrar, DNS, CDN, hosting platform, TLS certificate, email, and third-party services."
+    />
+    <meta property="og:url" content="https://cloudtracer.dev/scan.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
     <link rel="canonical" href="https://cloudtracer.dev/scan.html" />
     <link rel="alternate" type="text/markdown" href="/scan.md" />
     <link rel="agent-skills" href="/.well-known/agent-skills/index.json" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "name": "Try CloudTracer Online: Live Website Infrastructure Scanner",
+            "description": "Run a live CloudTracer scan in your browser to inspect any website's registrar, DNS, CDN, hosting platform, TLS certificate, email, and third-party services.",
+            "url": "https://cloudtracer.dev/scan.html",
+            "inLanguage": "en",
+            "dateModified": "2026-12-11"
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "CloudTracer",
+                "item": "https://cloudtracer.dev/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Try Online",
+                "item": "https://cloudtracer.dev/scan.html"
+              }
+            ]
+          }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -110,13 +150,61 @@
 
         <div id="scan-results" class="scan-grid" hidden></div>
 
-        <p class="scan-footnote">
-          Need live TLS socket inspection, WHOIS fallback, or scriptable output?
-          Run <code>npx cloudtracer example.com</code> locally, or install the
-          <a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome extension</a>
-          for 100% local scans inside your browser.
-          <a href="/compare.html">Compare all four tools</a>.
-        </p>
+        <div class="compare-notes scan-notes">
+          <h2>What the live scanner checks</h2>
+          <p>
+            Every scan inspects eight infrastructure layers in parallel using the
+            same compiled provider registry as the CloudTracer CLI and Chrome
+            extension:
+          </p>
+          <ul>
+            <li>
+              <strong>Registration and DNS:</strong> Queries public RDAP
+              registries for registrar, registration date, and expiration, plus
+              authoritative nameservers and DNS providers.
+            </li>
+            <li>
+              <strong>CDN, WAF, and Hosting:</strong> Infers edge networks and
+              hosting platforms from HTTP response headers, CNAME chains, IPv4
+              and IPv6 addresses, and ASN records, distinguishing origin hosts
+              from CDN edges.
+            </li>
+            <li>
+              <strong>SSL / TLS and Performance:</strong> Reconstructs active
+              certificate issuers, Subject Alternative Names, and expiration
+              windows from Certificate Transparency logs (CertSpotter with
+              <code>crt.sh</code> fallback), alongside response timings and page
+              size.
+            </li>
+            <li>
+              <strong>Email and Third-Party Services:</strong> Inspects MX
+              providers, SPF and DMARC posture, and embedded analytics,
+              marketing, framework, and monitoring scripts from the page HTML.
+            </li>
+          </ul>
+
+          <h2>JSON API endpoint</h2>
+          <p>
+            You can query the scanner programmatically or share a deep link to
+            any domain with <code>?domain=example.com</code>. The public
+            endpoint accepts <code>GET /api/scan?domain=example.com</code> and
+            returns the structured JSON <code>ScanResult</code>. Successful
+            responses are cached by domain for up to 5 minutes, and private or
+            reserved IP targets are rejected before outbound HTTP requests run.
+          </p>
+
+          <h2>When to use the CLI or Chrome extension</h2>
+          <p>
+            Need live TLS socket inspection (including negotiated TLS protocol
+            version and real handshake latency), WHOIS fallback when RDAP is
+            unavailable, or scriptable JSON, YAML, and Markdown output? Run
+            <code>npx cloudtracer example.com</code> locally, install the
+            <a href="https://chromewebstore.google.com/detail/cloudtracer/klfokgmnbefiicclofmegijlcdahmafk" rel="noopener" target="_blank">Chrome extension</a>
+            for 100% local scans inside your browser with no CloudTracer server
+            in the scan path, or read the full breakdown on the
+            <a href="/compare.html">Compare tools</a> page.
+          </p>
+        </div>
       </div>
     </main>
 
@@ -127,11 +215,15 @@
           ·
           <a href="/compare.html">Compare tools</a>
           ·
-          <a href="/AGENTS.md">Agent guide</a>
+          <a href="/AGENTS.md">Agent guide &amp; glossary</a>
           ·
           <a href="/scan.md">Markdown</a>
           ·
+          <a href="/llms.txt">llms.txt</a>
+          ·
           <a href="/privacy.html">Privacy</a>
+          ·
+          <a href="/sitemap.md">Sitemap</a>
         </p>
         <p class="muted">
           Apache 2.0 · © <span id="year"></span> Timothy Jordan
