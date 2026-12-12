@@ -7,7 +7,13 @@
   ],
   "dns": {
     "patterns": [
-      "*.vercel-dns.com"
+      "*.vercel-dns.com",
+      "*.zeit-world.com",
+      "*.zeit-world.net",
+      "*.zeit-world.org",
+      "*.zeit-world.co.uk",
+      "*.zeit.world",
+      "*.vercel-dns-2.com"
     ]
   },
   "cdn": {
@@ -18,13 +24,16 @@
     },
     "cnames": [
       "*.vercel-dns.com",
-      "cname.vercel-dns.com"
+      "cname.vercel-dns.com",
+      "*.vercel-dns-0.com",
+      "*.vercel-dns-017.com",
+      "*.vercel.app"
     ],
     "is_platform": true
   },
   "hosting": {
     "asns": [
-      209242
+      922
     ]
   }
 }

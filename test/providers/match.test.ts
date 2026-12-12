@@ -56,6 +56,16 @@ describe("matchDnsProvider", () => {
     ).toBe("Porkbun");
   });
 
+  it("should detect Vercel DNS nameservers including legacy zeit-world domains", () => {
+    expect(matchDnsProvider(["ns1.vercel-dns.com", "ns2.vercel-dns.com"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["e.zeit-world.com"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["f.zeit-world.net"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["b.zeit-world.org"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["a.zeit-world.co.uk"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["a.zeit.world"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["ns1.vercel-dns-2.com"])?.name).toBe("Vercel");
+  });
+
   it("should return undefined for unknown nameservers", () => {
     const result = matchDnsProvider(["ns1.unknownprovider.xyz"]);
     expect(result).toBeUndefined();
@@ -210,6 +220,13 @@ describe("matchCdnByCname", () => {
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe("Shopify");
   });
+
+  it("should detect Vercel and BunnyCDN by documented CNAME targets", () => {
+    expect(matchCdnByCname(["cname.vercel-dns-0.com"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["d1d4fc829fe7bc7c.vercel-dns-017.com"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["my-app.vercel.app"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["mc-abc123.bunny.run"])[0]?.name).toBe("BunnyCDN");
+  });
 });
 
 describe("matchHostingByAsn", () => {
@@ -244,6 +261,11 @@ describe("matchHostingByAsn", () => {
     expect(matchHostingByAsn(212317)?.name).toBe("Hetzner");
     expect(matchHostingByAsn(215859)?.name).toBe("Hetzner");
     expect(matchHostingByAsn(35540)?.name).toBe("OVH");
+  });
+
+  it("should detect Vercel by ARIN ASN 922 and not Cloudflare Spectrum ASN 209242", () => {
+    expect(matchHostingByAsn(922)?.name).toBe("Vercel");
+    expect(matchHostingByAsn(209242)).toBeUndefined();
   });
 
   it("should return undefined for unknown ASN", () => {

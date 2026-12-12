@@ -438,6 +438,35 @@ describe("formatAuditMarkdown and parseArgs", () => {
     const failMd = formatAuditMarkdown(failingReport);
     expect(failMd).toContain("broken.com");
     expect(failMd).toContain("benchmark:broken.com");
+
+    const infoReport = buildAuditReport({
+      benchmarkResults: [],
+      providerResults: [
+        {
+          id: "bunnycdn",
+          name: "BunnyCDN",
+          website: null,
+          status: "passing",
+          expectedLayers: ["dns", "cdn", "hosting"],
+          matchedLayers: ["dns", "cdn", "hosting"],
+          missedLayers: [],
+          hostingViaCdnOnly: true,
+          observedCdnEdgeAsns: [
+            { domain: "bunny.net", asn: 60068, asnName: "CDN77 Datacamp Limited" },
+          ],
+          newSignals: [],
+          domains: [{ domain: "bunny.net", ok: true, matchedLayers: ["dns", "cdn", "hosting"] }],
+        },
+      ],
+      scope: "providers",
+      generatedAt: "2026-12-08T03:58:00Z",
+    });
+    expect(infoReport.findings).toEqual([]);
+    const infoMd = formatAuditMarkdown(infoReport);
+    expect(infoMd).toContain("No issues detected.");
+    expect(infoMd).toContain("## Informational Notes");
+    expect(infoMd).toContain("`bunnycdn` (BunnyCDN)");
+    expect(infoMd).toContain("AS60068 (CDN77 Datacamp Limited)");
   });
 
   it("parses CLI arguments cleanly", () => {

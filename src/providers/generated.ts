@@ -127,7 +127,13 @@ export const DNS_PROVIDERS: readonly DnsProviderEntry[] = [
     "id": "vercel",
     "name": "Vercel",
     "patterns": [
-      "*.vercel-dns.com"
+      "*.vercel-dns.com",
+      "*.zeit-world.com",
+      "*.zeit-world.net",
+      "*.zeit-world.org",
+      "*.zeit-world.co.uk",
+      "*.zeit.world",
+      "*.vercel-dns-2.com"
     ]
   },
   {
@@ -254,7 +260,8 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
       "CDN-EdgeStorageId": "*"
     },
     "cnames": [
-      "*.b-cdn.net"
+      "*.b-cdn.net",
+      "*.bunny.run"
     ]
   },
   {
@@ -311,7 +318,10 @@ export const CDN_PROVIDERS: readonly CdnProviderEntry[] = [
     },
     "cnames": [
       "*.vercel-dns.com",
-      "cname.vercel-dns.com"
+      "cname.vercel-dns.com",
+      "*.vercel-dns-0.com",
+      "*.vercel-dns-017.com",
+      "*.vercel.app"
     ]
   },
   {
@@ -460,7 +470,7 @@ export const HOSTING_PROVIDERS: readonly HostingProviderEntry[] = [
     "id": "vercel",
     "name": "Vercel",
     "asns": [
-      209242
+      922
     ]
   },
   {

@@ -12,7 +12,10 @@ import {
   DEFAULT_PROVIDERS_DIR,
   loadProviderDefinitions,
 } from "./build-providers.mjs";
-import { evaluateProviderResult } from "./verify-providers.mjs";
+import {
+  evaluateProviderResult,
+  formatCdnOnlyHostingNotes,
+} from "./verify-providers.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -288,17 +291,19 @@ export function formatAuditMarkdown(report) {
 
   if (report.findings.length === 0) {
     lines.push("No issues detected. All audited benchmarks and providers are passing.");
-    return lines.join("\n") + "\n";
+  } else {
+    lines.push("## Findings", "");
+    lines.push("| Key | Category | Severity | Summary |");
+    lines.push("| --- | --- | --- | --- |");
+    for (const f of report.findings) {
+      lines.push(
+        `| \`${f.key}\` | ${f.category} | **${f.severity}** | ${f.summary.replace(/\|/g, "\\|")} |`,
+      );
+    }
   }
 
-  lines.push("## Findings", "");
-  lines.push("| Key | Category | Severity | Summary |");
-  lines.push("| --- | --- | --- | --- |");
-  for (const f of report.findings) {
-    lines.push(
-      `| \`${f.key}\` | ${f.category} | **${f.severity}** | ${f.summary.replace(/\|/g, "\\|")} |`,
-    );
-  }
+  lines.push(...formatCdnOnlyHostingNotes(report.providers));
+
   lines.push("");
   return lines.join("\n");
 }

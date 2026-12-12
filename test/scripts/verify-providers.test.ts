@@ -104,7 +104,7 @@ describe("verify-providers harness", () => {
       id: "vercel",
       name: "Vercel",
       cdn: { headers: { Server: "Vercel" }, is_platform: true },
-      hosting: { asns: [209242] },
+      hosting: { asns: [922] },
     };
 
     const res = evaluateProviderResult(vercel, [
@@ -128,6 +128,232 @@ describe("verify-providers harness", () => {
 
     expect(res.status).toBe("passing");
     expect(res.newSignals).toEqual([]);
+  });
+
+  it("passes hosting for a hosting.is_cdn_edge provider when behindCdn matches on a third-party PoP ASN", () => {
+    const bunnycdn = {
+      id: "bunnycdn",
+      name: "BunnyCDN",
+      dns: { patterns: ["*.bunny.net"] },
+      cdn: { headers: { Server: "BunnyCDN*" }, is_cdn_edge: true },
+      hosting: { asns: [200325], is_cdn_edge: true },
+    };
+
+    const res = evaluateProviderResult(bunnycdn, [
+      {
+        domain: "bunny.net",
+        result: {
+          domain: "bunny.net",
+          scannedAt: "2026-12-08T03:58:00Z",
+          dns: {
+            nameservers: ["kiki.bunny.net", "coco.bunny.net"],
+            provider: { name: "BunnyCDN", confidence: "high" },
+          },
+          cdn: {
+            providers: [
+              {
+                provider: { name: "BunnyCDN", confidence: "high" },
+                evidence: ["Header: server: BunnyCDN-SIL1-915"],
+              },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["169.150.221.147"], v6: [] },
+            asn: { number: 60068, name: "CDN77 Datacamp Limited" },
+            behindCdn: "BunnyCDN",
+          },
+        },
+      },
+    ]);
+
+    expect(res.status).toBe("passing");
+    expect(res.matchedLayers).toEqual(["dns", "cdn", "hosting"]);
+    expect(res.missedLayers).toEqual([]);
+    expect(res.newSignals).toEqual([]);
+    expect(res.hostingViaCdnOnly).toBe(true);
+    expect(res.observedCdnEdgeAsns).toEqual([
+      { domain: "bunny.net", asn: 60068, asnName: "CDN77 Datacamp Limited" },
+    ]);
+  });
+
+  it("emits a visible hostingViaCdnOnly signal in JSON and Markdown when a CDN-edge provider's declared ASN never appears, and clears it when any domain matches directly", () => {
+    const cdnEdgeProvider = {
+      id: "cloudflare",
+      name: "Cloudflare",
+      dns: { patterns: ["*.ns.cloudflare.com"] },
+      cdn: { headers: { "CF-Ray": "*" }, is_cdn_edge: true },
+      hosting: { asns: [13335], is_cdn_edge: true },
+    };
+
+    const cdnOnlyScan = {
+      domain: "edge-only.example",
+      result: {
+        domain: "edge-only.example",
+        scannedAt: "2026-12-08T03:58:00Z",
+        dns: {
+          nameservers: ["art.ns.cloudflare.com"],
+          provider: { name: "Cloudflare", confidence: "high" },
+        },
+        cdn: {
+          providers: [
+            { provider: { name: "Cloudflare", confidence: "high" }, evidence: ["Header: cf-ray"] },
+          ],
+        },
+        hosting: {
+          ipAddresses: { v4: ["198.51.100.10"], v6: [] },
+          asn: { number: 64512, name: "UNDECLARED-EDGE-ASN" },
+          behindCdn: "Cloudflare",
+        },
+      },
+    };
+
+    const cdnOnlyRes = evaluateProviderResult(cdnEdgeProvider, [cdnOnlyScan]);
+    expect(cdnOnlyRes.status).toBe("passing");
+    expect(cdnOnlyRes.hostingViaCdnOnly).toBe(true);
+    expect(cdnOnlyRes.observedCdnEdgeAsns).toEqual([
+      { domain: "edge-only.example", asn: 64512, asnName: "UNDECLARED-EDGE-ASN" },
+    ]);
+
+    const md = formatDriftMarkdown(summarizeReport([cdnOnlyRes], "2026-12-08T03:58:00Z"));
+    expect(md).toContain("## Informational Notes");
+    expect(md).toContain("`cloudflare` (Cloudflare)");
+    expect(md).toContain("AS64512 (UNDECLARED-EDGE-ASN)");
+
+    const mixedRes = evaluateProviderResult(cdnEdgeProvider, [
+      cdnOnlyScan,
+      {
+        domain: "direct.example",
+        result: {
+          domain: "direct.example",
+          scannedAt: "2026-12-08T03:58:00Z",
+          dns: {
+            nameservers: ["art.ns.cloudflare.com"],
+            provider: { name: "Cloudflare", confidence: "high" },
+          },
+          cdn: {
+            providers: [
+              { provider: { name: "Cloudflare", confidence: "high" }, evidence: ["Header: cf-ray"] },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["104.16.132.229"], v6: [] },
+            asn: { number: 13335, name: "CLOUDFLARENET" },
+            provider: { name: "Cloudflare", confidence: "high" },
+            behindCdn: "Cloudflare",
+          },
+        },
+      },
+    ]);
+    expect(mixedRes.status).toBe("passing");
+    expect(mixedRes.hostingViaCdnOnly).toBeUndefined();
+    expect(mixedRes.observedCdnEdgeAsns).toBeUndefined();
+  });
+
+  it("marks a hosting.is_cdn_edge provider as degraded when neither hosting.provider nor behindCdn matches", () => {
+    const bunnycdn = {
+      id: "bunnycdn",
+      name: "BunnyCDN",
+      dns: { patterns: ["*.bunny.net"] },
+      cdn: { headers: { Server: "BunnyCDN*" }, is_cdn_edge: true },
+      hosting: { asns: [200325], is_cdn_edge: true },
+    };
+
+    const noBehindCdn = evaluateProviderResult(bunnycdn, [
+      {
+        domain: "bunny.net",
+        result: {
+          domain: "bunny.net",
+          scannedAt: "2026-12-08T03:58:00Z",
+          dns: {
+            nameservers: ["kiki.bunny.net"],
+            provider: { name: "BunnyCDN", confidence: "high" },
+          },
+          cdn: {
+            providers: [
+              {
+                provider: { name: "BunnyCDN", confidence: "high" },
+                evidence: ["Header: server: BunnyCDN-SIL1-915"],
+              },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["169.150.221.147"], v6: [] },
+          },
+        },
+      },
+    ]);
+
+    expect(noBehindCdn.status).toBe("degraded");
+    expect(noBehindCdn.matchedLayers).toEqual(["dns", "cdn"]);
+    expect(noBehindCdn.missedLayers).toEqual(["hosting"]);
+
+    const differentBehindCdn = evaluateProviderResult(bunnycdn, [
+      {
+        domain: "bunny.net",
+        result: {
+          domain: "bunny.net",
+          scannedAt: "2026-12-08T03:58:00Z",
+          dns: {
+            nameservers: ["kiki.bunny.net"],
+            provider: { name: "BunnyCDN", confidence: "high" },
+          },
+          cdn: {
+            providers: [
+              {
+                provider: { name: "BunnyCDN", confidence: "high" },
+                evidence: ["Header: server: BunnyCDN-SIL1-915"],
+              },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["104.16.132.229"], v6: [] },
+            asn: { number: 13335, name: "CLOUDFLARENET" },
+            provider: { name: "Cloudflare", confidence: "high" },
+            behindCdn: "Cloudflare",
+          },
+        },
+      },
+    ]);
+
+    expect(differentBehindCdn.status).toBe("degraded");
+    expect(differentBehindCdn.matchedLayers).toEqual(["dns", "cdn"]);
+    expect(differentBehindCdn.missedLayers).toEqual(["hosting"]);
+  });
+
+  it("does not pass hosting via behindCdn when provider.hosting.is_cdn_edge is not enabled", () => {
+    const standardHost = {
+      id: "acme",
+      name: "Acme Cloud",
+      cdn: { headers: { "X-Acme": "*" } },
+      hosting: { asns: [64500] },
+    };
+
+    const res = evaluateProviderResult(standardHost, [
+      {
+        domain: "acme.example",
+        result: {
+          domain: "acme.example",
+          scannedAt: "2026-12-08T03:58:00Z",
+          cdn: {
+            providers: [
+              {
+                provider: { name: "Acme Cloud", confidence: "high" },
+                evidence: ["Header: x-acme"],
+              },
+            ],
+          },
+          hosting: {
+            ipAddresses: { v4: ["203.0.113.10"], v6: [] },
+            asn: { number: 64599, name: "OTHER-NET" },
+            behindCdn: "Acme Cloud",
+          },
+        },
+      },
+    ]);
+
+    expect(res.status).toBe("degraded");
+    expect(res.matchedLayers).toEqual(["cdn"]);
+    expect(res.missedLayers).toEqual(["hosting"]);
   });
 
   it("classifies a provider as failing when all domains error or zero layers match", () => {
