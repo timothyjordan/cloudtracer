@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas (GitHub Discussions)
+    url: https://github.com/timothyjordan/cloudtracer/discussions
+    about: Ask usage questions, share ideas, or discuss roadmap topics with the community.
+  - name: Report a security vulnerability
+    url: https://github.com/timothyjordan/cloudtracer/security/advisories/new
+    about: Submit security issues privately through GitHub Private Vulnerability Reporting.

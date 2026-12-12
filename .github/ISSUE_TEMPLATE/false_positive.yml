@@ -1,0 +1,58 @@
+name: False positive or misdetection
+description: Report a domain where CloudTracer identified the wrong provider or missed a known one
+labels: ["bug"]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: Public domain scanned
+      description: Provide a public domain that reproduces the detection issue
+      placeholder: "example.com"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface used
+      options:
+        - CLI (`cloudtracer`)
+        - Chrome extension
+        - Public web scanner (`cloudtracer.dev`)
+        - npm library
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Affected layer
+      options:
+        - Domain Registration (RDAP / WHOIS)
+        - DNS
+        - CDN / Edge
+        - Hosting / ASN
+        - SSL/TLS
+        - Email
+        - Third-party services
+        - HTML framework / Platform
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_vs_expected
+    attributes:
+      label: Reported vs. expected provider
+      description: What did CloudTracer report, and what should it report?
+      placeholder: |
+        Reported: ...
+        Expected: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence (optional)
+      description: Paste `cloudtracer <domain> --json` or `--verbose` output, DNS records, or response headers
+      render: text
