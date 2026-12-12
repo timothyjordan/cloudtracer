@@ -56,6 +56,16 @@ describe("matchDnsProvider", () => {
     ).toBe("Porkbun");
   });
 
+  it("should detect Vercel DNS nameservers including legacy zeit-world domains", () => {
+    expect(matchDnsProvider(["ns1.vercel-dns.com", "ns2.vercel-dns.com"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["e.zeit-world.com"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["f.zeit-world.net"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["b.zeit-world.org"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["a.zeit-world.co.uk"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["a.zeit.world"])?.name).toBe("Vercel");
+    expect(matchDnsProvider(["ns1.vercel-dns-2.com"])?.name).toBe("Vercel");
+  });
+
   it("should return undefined for unknown nameservers", () => {
     const result = matchDnsProvider(["ns1.unknownprovider.xyz"]);
     expect(result).toBeUndefined();
@@ -209,6 +219,13 @@ describe("matchCdnByCname", () => {
     const result = matchCdnByCname(["shops.myshopify.com"]);
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe("Shopify");
+  });
+
+  it("should detect Vercel and BunnyCDN by documented CNAME targets", () => {
+    expect(matchCdnByCname(["cname.vercel-dns-0.com"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["d1d4fc829fe7bc7c.vercel-dns-017.com"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["my-app.vercel.app"])[0]?.name).toBe("Vercel");
+    expect(matchCdnByCname(["mc-abc123.bunny.run"])[0]?.name).toBe("BunnyCDN");
   });
 });
 

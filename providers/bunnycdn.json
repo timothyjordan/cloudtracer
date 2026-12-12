@@ -17,7 +17,8 @@
       "CDN-EdgeStorageId": "*"
     },
     "cnames": [
-      "*.b-cdn.net"
+      "*.b-cdn.net",
+      "*.bunny.run"
     ],
     "is_cdn_edge": true
   },
