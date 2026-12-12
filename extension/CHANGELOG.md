@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/timothyjordan/cloudtracer/compare/extension-v0.1.4...extension-v0.1.5) (2026-12-12)
+
+
+### Features
+
+* **telemetry:** migrate CLI, Chrome extension, and site analytics to GA4 (TJ-182) ([#65](https://github.com/timothyjordan/cloudtracer/issues/65)) ([9343799](https://github.com/timothyjordan/cloudtracer/commit/93437997c1be944800fdbca7e63b63b31c6f8957))
+
 ## [0.1.4](https://github.com/timothyjordan/cloudtracer/compare/extension-v0.1.3...extension-v0.1.4) (2026-12-05)
 
 

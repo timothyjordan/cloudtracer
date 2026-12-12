@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.1](https://github.com/timothyjordan/cloudtracer/compare/cloudtracer-v0.2.0...cloudtracer-v0.2.1) (2026-12-12)
+
+
+### Features
+
+* **providers:** expand Shopify CDN CNAME and header test coverage (TJ-2108) ([#62](https://github.com/timothyjordan/cloudtracer/issues/62)) ([0cf1c00](https://github.com/timothyjordan/cloudtracer/commit/0cf1c000fbc73cf0a430b6a14da8c66bf82f7807))
+* **telemetry:** migrate CLI, Chrome extension, and site analytics to GA4 (TJ-182) ([#65](https://github.com/timothyjordan/cloudtracer/issues/65)) ([9343799](https://github.com/timothyjordan/cloudtracer/commit/93437997c1be944800fdbca7e63b63b31c6f8957))
+
+
+### Bug Fixes
+
+* **audit:** resolve weekly audit issues for Vercel DNS and BunnyCDN hosting (TJ-2141) ([#60](https://github.com/timothyjordan/cloudtracer/issues/60)) ([0fbe13a](https://github.com/timothyjordan/cloudtracer/commit/0fbe13a4ad08020ae03da5331590539eeed1aa62))
+* **providers:** reject duplicate JSON keys in provider validator (TJ-2120) ([#61](https://github.com/timothyjordan/cloudtracer/issues/61)) ([e4ae07f](https://github.com/timothyjordan/cloudtracer/commit/e4ae07f19fe66c465e73770a3e9046eee101975e))
+* **site:** resolve all a14y failures across docs and Cloudflare Worker (TJ-289) ([#57](https://github.com/timothyjordan/cloudtracer/issues/57)) ([ab2856a](https://github.com/timothyjordan/cloudtracer/commit/ab2856a228160521015afa5c035df3af629659d2))
+* **worker:** include charset=utf-8 on text/html responses (TJ-289) ([#59](https://github.com/timothyjordan/cloudtracer/issues/59)) ([d4f558e](https://github.com/timothyjordan/cloudtracer/commit/d4f558ec3c21abc3ab6b1b35023602bc877d0754))
+
 ## [0.2.0](https://github.com/timothyjordan/cloudtracer/compare/cloudtracer-v0.1.4...cloudtracer-v0.2.0) (2026-12-05)
 
 
