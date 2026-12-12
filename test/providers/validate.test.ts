@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 // @ts-expect-error validate-providers.mjs is a plain ESM Node script without d.ts
-import { validateProvidersDir } from "../../scripts/validate-providers.mjs";
+import { findDuplicateJsonKeys, validateProvidersDir } from "../../scripts/validate-providers.mjs";
 
 const tempDirs: string[] = [];
 
@@ -127,4 +127,131 @@ describe("provider registry validation", () => {
     expect(result.errors.some((e: string) => e.includes('"NonexistentCDN"'))).toBe(true);
     expect(result.errors.some((e: string) => e.includes('"NonexistentDNS"'))).toBe(true);
   });
+
+  it("rejects duplicate top-level JSON keys", () => {
+    const dir = createFixtureDir({
+      "shopify.json": `{
+  "id": "shopify",
+  "name": "Shopify",
+  "verification_domains": ["allbirds.com"],
+  "cdn": { "headers": { "X-ShopId": "*" } },
+  "verification_domains": ["shopify.com"]
+}`,
+    });
+    const result = validateProvidersDir(dir);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain(
+      'shopify.json: duplicate JSON key "verification_domains" (line 6)',
+    );
+  });
+
+  it("rejects duplicate nested object JSON keys", () => {
+    const dir = createFixtureDir({
+      "shopify.json": `{
+  "id": "shopify",
+  "name": "Shopify",
+  "cdn": {
+    "headers": {
+      "X-ShopId": "*",
+      "X-ShopId": "123"
+    }
+  }
+}`,
+    });
+    const result = validateProvidersDir(dir);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain(
+      'shopify.json: duplicate JSON key "cdn.headers.X-ShopId" (line 7)',
+    );
+  });
+
+  it("rejects duplicate JSON keys inside array element objects", () => {
+    const dir = createFixtureDir({
+      "edge.json": {
+        id: "edge",
+        name: "EdgeCDN",
+        cdn: { headers: { "X-Edge": "*" } },
+      },
+      "my_platform.json": `{
+  "id": "my_platform",
+  "name": "My Platform",
+  "platform_rules": [
+    {
+      "cdn": "EdgeCDN",
+      "cdn": "EdgeCDN"
+    }
+  ]
+}`,
+    });
+    const result = validateProvidersDir(dir);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain(
+      'my_platform.json: duplicate JSON key "platform_rules[0].cdn" (line 7)',
+    );
+  });
+
+  it("rejects escape-equivalent duplicate JSON keys", () => {
+    const dir = createFixtureDir({
+      "escaped.json": `{
+  "id": "escaped",
+  "\\u0069d": "escaped",
+  "name": "Escaped",
+  "dns": { "patterns": ["*.escaped.example"] }
+}`,
+    });
+    const result = validateProvidersDir(dir);
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain('escaped.json: duplicate JSON key "id" (line 3)');
+  });
+
+  it("reports all duplicate keys in a file and handles CRLF line endings", () => {
+    const raw =
+      '{\r\n  "id": "multi",\r\n  "id": "multi",\r\n  "cdn": {\r\n    "headers": {\r\n      "X-A": "*",\r\n      "X-A": "1"\r\n    }\r\n  }\r\n}';
+    expect(findDuplicateJsonKeys(raw)).toEqual([
+      { key: "id", path: "id", line: 3 },
+      { key: "X-A", path: "cdn.headers.X-A", line: 7 },
+    ]);
+  });
+
+  it("allows identical keys in sibling array objects, prototype names, and JSON-like strings", () => {
+    const dir = createFixtureDir({
+      "edge.json": {
+        id: "edge",
+        name: "EdgeCDN",
+        cdn: { headers: { "X-Edge": "*" } },
+      },
+      "my_platform.json": `{
+  "id": "my_platform",
+  "name": "My Platform",
+  "html_frameworks": {
+    "html_patterns": [
+      "{\\"id\\": 1, \\"id\\": 2}",
+      "ends with escaped backslash \\\\",
+      "still valid after \\\\\\"{\\"dup\\": 1, \\"dup\\": 2}"
+    ],
+    "category": "framework"
+  },
+  "platform_rules": [
+    { "cdn": "EdgeCDN", "ips": ["203.0.113.1"] },
+    { "cdn": "EdgeCDN", "ips": ["203.0.113.2"] }
+  ]
+}`,
+    });
+    const result = validateProvidersDir(dir);
+    expect(result.errors).toEqual([]);
+    expect(result.ok).toBe(true);
+
+    expect(
+      findDuplicateJsonKeys('{"__proto__": 1, "constructor": 2, "toString": 3}'),
+    ).toEqual([]);
+    expect(findDuplicateJsonKeys('{"__proto__": 1, "__proto__": 2}')).toEqual([
+      { key: "__proto__", path: "__proto__", line: 1 },
+    ]);
+  });
+
+  it("throws SyntaxError on truncated escapes and trailing tokens in findDuplicateJsonKeys", () => {
+    expect(() => findDuplicateJsonKeys('{"a": "\\')).toThrow(SyntaxError);
+    expect(() => findDuplicateJsonKeys('{"a": 1} trailing')).toThrow(SyntaxError);
+  });
 });
+

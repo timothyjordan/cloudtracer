@@ -284,6 +284,145 @@ function validateProviderObject(file, data, errors) {
   }
 }
 
+function getLineNumber(text, offset) {
+  let line = 1;
+  for (let i = 0; i < offset; i++) {
+    if (text.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
+function formatKeyPath(parentPath, key) {
+  if (!parentPath) return key;
+  return /^[a-zA-Z0-9_-]+$/.test(key)
+    ? `${parentPath}.${key}`
+    : `${parentPath}[${JSON.stringify(key)}]`;
+}
+
+export function findDuplicateJsonKeys(text) {
+  let i = 0;
+  const n = text.length;
+  const duplicates = [];
+
+  function skipWs() {
+    while (i < n) {
+      const c = text.charCodeAt(i);
+      if (c === 32 || c === 9 || c === 10 || c === 13) i++;
+      else break;
+    }
+  }
+
+  function parseString() {
+    if (text[i] !== '"') {
+      throw new SyntaxError(`Expected string at position ${i}`);
+    }
+    const start = i;
+    i++;
+    while (i < n) {
+      const ch = text[i];
+      if (ch === "\\") {
+        if (i + 1 >= n) {
+          throw new SyntaxError(`Unterminated escape sequence at position ${i}`);
+        }
+        i += 2;
+        continue;
+      }
+      if (ch === '"') {
+        i++;
+        return { value: JSON.parse(text.slice(start, i)), start };
+      }
+      i++;
+    }
+    throw new SyntaxError(`Unterminated string at position ${start}`);
+  }
+
+  function parseValue(path) {
+    skipWs();
+    if (i >= n) throw new SyntaxError("Unexpected end of JSON input");
+    const ch = text[i];
+    if (ch === "{") {
+      i++;
+      skipWs();
+      if (text[i] === "}") {
+        i++;
+        return;
+      }
+      const seen = new Set();
+      while (i < n) {
+        skipWs();
+        const { value: key, start } = parseString();
+        const keyPath = formatKeyPath(path, key);
+        if (seen.has(key)) {
+          duplicates.push({
+            key,
+            path: keyPath,
+            line: getLineNumber(text, start),
+          });
+        } else {
+          seen.add(key);
+        }
+        skipWs();
+        if (text[i] !== ":") {
+          throw new SyntaxError(`Expected ':' at position ${i}`);
+        }
+        i++;
+        parseValue(keyPath);
+        skipWs();
+        if (text[i] === ",") {
+          i++;
+          continue;
+        }
+        if (text[i] === "}") {
+          i++;
+          return;
+        }
+        throw new SyntaxError(`Expected ',' or '}' at position ${i}`);
+      }
+      throw new SyntaxError("Unterminated object");
+    }
+    if (ch === "[") {
+      i++;
+      skipWs();
+      if (text[i] === "]") {
+        i++;
+        return;
+      }
+      let idx = 0;
+      while (i < n) {
+        parseValue(`${path}[${idx++}]`);
+        skipWs();
+        if (text[i] === ",") {
+          i++;
+          continue;
+        }
+        if (text[i] === "]") {
+          i++;
+          return;
+        }
+        throw new SyntaxError(`Expected ',' or ']' at position ${i}`);
+      }
+      throw new SyntaxError("Unterminated array");
+    }
+    if (ch === '"') {
+      parseString();
+      return;
+    }
+    const start = i;
+    while (i < n && !",]} \t\r\n".includes(text[i])) i++;
+    if (i === start) {
+      throw new SyntaxError(`Unexpected token '${ch}' at position ${i}`);
+    }
+    JSON.parse(text.slice(start, i));
+  }
+
+  parseValue("");
+  skipWs();
+  if (i !== n) {
+    throw new SyntaxError(`Unexpected token '${text[i]}' at position ${i}`);
+  }
+  return duplicates;
+}
+
 export function validateProvidersDir(
   providersDir = DEFAULT_PROVIDERS_DIR,
   { checkGenerated = false, outputPath = DEFAULT_OUTPUT_PATH } = {},
@@ -324,12 +463,16 @@ export function validateProvidersDir(
 
   for (const file of files) {
     const fullPath = resolve(providersDir, file);
+    const raw = readFileSync(fullPath, "utf8");
     let data;
     try {
-      data = JSON.parse(readFileSync(fullPath, "utf8"));
+      data = JSON.parse(raw);
     } catch (err) {
       errors.push(`${file}: invalid JSON (${err.message})`);
       continue;
+    }
+    for (const dup of findDuplicateJsonKeys(raw)) {
+      errors.push(`${file}: duplicate JSON key "${dup.path}" (line ${dup.line})`);
     }
 
     validateProviderObject(file, data, errors);
