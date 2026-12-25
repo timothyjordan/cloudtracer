@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a new capability or improvement for CloudTracer
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Target surface
+      options:
+        - CLI (`cloudtracer`)
+        - npm library
+        - Chrome extension
+        - Public web scanner (`cloudtracer.dev`)
+        - Agent skill
+        - Multiple surfaces
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the workflow or use case that is difficult or unsupported today
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe what you would like CloudTracer to do (flags, output shape, UI behavior, etc.)
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered (optional)
+      description: Any workarounds or alternative designs you considered

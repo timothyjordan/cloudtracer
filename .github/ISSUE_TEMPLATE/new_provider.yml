@@ -1,0 +1,57 @@
+name: New provider request
+description: Request detection support for a cloud provider, DNS host, CDN, email service, or third-party tool
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Want to add this provider directly? Most provider additions are a single JSON file under `providers/<slug>.json`. See [CONTRIBUTING.md](https://github.com/timothyjordan/cloudtracer/blob/main/CONTRIBUTING.md) for the 10-minute PR guide.
+
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider name
+      placeholder: "Porkbun"
+    validations:
+      required: true
+
+  - type: input
+    id: website
+    attributes:
+      label: Provider website
+      placeholder: "https://porkbun.com"
+    validations:
+      required: true
+
+  - type: input
+    id: verification_domain
+    attributes:
+      label: Public verification domain
+      description: At least one public domain known to use this provider
+      placeholder: "porkbun.com"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: layers
+    attributes:
+      label: Detection layers
+      description: Which layers does this provider appear in?
+      options:
+        - label: DNS (nameservers)
+        - label: CDN / Edge (HTTP headers or CNAMEs)
+        - label: Hosting (ASNs or IP ranges)
+        - label: Email (MX records)
+        - label: Third-party service (scripts or embeds)
+        - label: HTML framework
+    validations:
+      required: true
+
+  - type: textarea
+    id: signals
+    attributes:
+      label: Known signals or documentation links
+      description: Nameserver patterns, HTTP headers, CNAME suffixes, ASNs, MX records, or links to official docs
+      placeholder: |
+        Nameservers: `*.ns.porkbun.com`
+        Docs: https://...

@@ -122,6 +122,17 @@ from Conventional Commits. Merging the bot's release PR publishes `cloudtracer`
 to npm and attaches a fresh extension zip to a GitHub Release. See
 [RELEASING.md](RELEASING.md).
 
+## Contributing and community
+
+Contributions are welcome, especially new or updated provider definitions under `providers/`.
+
+- [Contributing Guide](CONTRIBUTING.md) for adding a provider in 10 minutes or working on the CLI, extension, or web scanner
+- [Governance](GOVERNANCE.md) for maintainer roles and how decisions are made
+- [Code of Conduct](CODE_OF_CONDUCT.md) for community expectations
+- [Security Policy](SECURITY.md) for private vulnerability reporting
+- [Support](SUPPORT.md) and [GitHub Discussions](https://github.com/timothyjordan/cloudtracer/discussions) for questions and ideas
+
 ## License
 
-Apache 2.0
+[Apache 2.0](LICENSE)
+
